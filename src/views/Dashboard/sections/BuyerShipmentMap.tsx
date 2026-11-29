@@ -25,6 +25,7 @@ type Point =
 type Tracking = {
   status: string;
   estimated_delivery_at?: string | null;
+  deliveries_before_yours?: number | null;
   OriginAddress?: Point & { street_name?: string; street_number?: string };
   DeliveryAddress?: Point & { street_name?: string; street_number?: string };
   location?: Point;
@@ -245,6 +246,25 @@ export default function BuyerShipmentMap({
     return <p role="status">Entregado. El mapa del envío ya no está disponible.</p>;
   }
 
+  const deliveriesBefore = data.status === "in_transit"
+    ? data.deliveries_before_yours
+    : null;
+  const showDirectRoute = (deliveriesBefore ?? 0) === 0;
+  const deliveryProgress = deliveriesBefore === 0
+    ? "Tu entrega es la próxima"
+    : deliveriesBefore === 1
+      ? "Falta 1 entrega antes de la tuya"
+      : deliveriesBefore == null
+        ? null
+        : `Faltan ${deliveriesBefore} entregas antes de la tuya`;
+  const shipmentUpdate = data.status === "returning_to_store"
+    ? "El rider devuelve el paquete al comercio"
+    : arrivalText
+      ? `Llegada estimada: ${arrivalText}`
+      : data.status === "in_transit"
+        ? "El rider está en camino"
+        : "Te avisaremos cuando el rider salga";
+
   return (
     <section className="buyer-shipment-map" aria-label="Seguimiento del envío">
       <div className="buyer-shipment-map__map">
@@ -256,6 +276,7 @@ export default function BuyerShipmentMap({
             rider={rider}
             recorded={recorded}
             remaining={remaining}
+            showDirectRoute={showDirectRoute}
             riderName={data.rider?.name}
             onHasRoadRoute={setHasRoadRoute}
           />
@@ -284,15 +305,12 @@ export default function BuyerShipmentMap({
         <div className="buyer-shipment-map__progress" aria-hidden="true">
           <span />
         </div>
-        <p className="buyer-shipment-map__eta">
-          {arrivalText
-            ? `Llegada estimada: ${arrivalText}`
-            : data.status === "returning_to_store"
-              ? "El rider devuelve el paquete al comercio"
-            : data.status === "in_transit"
-              ? "El rider está en camino"
-              : "Te avisaremos cuando el rider salga"}
+        <p className="buyer-shipment-map__eta" role="status">
+          {deliveryProgress ?? shipmentUpdate}
         </p>
+        {deliveriesBefore === 0 && arrivalText && (
+          <p>Llegada estimada: {arrivalText}</p>
+        )}
         <div className="buyer-shipment-map__locations">
           <div>
             <Package size={19} />
@@ -309,7 +327,7 @@ export default function BuyerShipmentMap({
             </span>
           </div>
         </div>
-        {destination && (
+        {destination && showDirectRoute && (
           <p className="buyer-shipment-map__route-note">
             {remaining.length > 1 || hasRoadRoute
               ? `Ruta vial en tiempo real · ${data.route_attribution ?? "Google Maps"}`
@@ -421,6 +439,7 @@ function LoadedMap({
   rider,
   recorded,
   remaining,
+  showDirectRoute,
   riderName,
   onHasRoadRoute,
 }: {
@@ -430,6 +449,7 @@ function LoadedMap({
   rider: google.maps.LatLngLiteral | null;
   recorded: google.maps.LatLngLiteral[];
   remaining: google.maps.LatLngLiteral[];
+  showDirectRoute: boolean;
   riderName?: string | null;
   onHasRoadRoute?: (has: boolean) => void;
 }) {
@@ -445,6 +465,12 @@ function LoadedMap({
   const mapRef = useRef<google.maps.Map | null>(null);
 
   useEffect(() => {
+    if (!showDirectRoute) {
+      setDirectionsPath([]);
+      lastRequestKeyRef.current = "";
+      onHasRoadRoute?.(false);
+      return;
+    }
     if (remaining.length >= 2) {
       setDirectionsPath([]);
       lastRequestKeyRef.current = "";
@@ -479,6 +505,7 @@ function LoadedMap({
         travelMode: window.google.maps.TravelMode.DRIVING,
       },
       (result, status) => {
+        if (lastRequestKeyRef.current !== reqKey) return;
         if (
           status === window.google.maps.DirectionsStatus.OK &&
           result?.routes?.[0]?.overview_path
@@ -494,7 +521,7 @@ function LoadedMap({
         }
       },
     );
-  }, [remaining.length, rider, origin, destination, onHasRoadRoute]);
+  }, [remaining.length, rider, origin, destination, onHasRoadRoute, showDirectRoute]);
 
   if (loadError)
     return (
@@ -508,7 +535,9 @@ function LoadedMap({
       .getPropertyValue("--brand-blue")
       .trim() || "#1d5fbf";
 
-  const activeRemaining = remaining.length >= 2 ? remaining : directionsPath;
+  const activeRemaining = showDirectRoute
+    ? (remaining.length >= 2 ? remaining : directionsPath)
+    : [];
 
   const markerPoints = [origin, destination, rider].filter(
     (p): p is google.maps.LatLngLiteral => Boolean(p),

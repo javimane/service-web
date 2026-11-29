@@ -355,6 +355,7 @@ export type Liquidation = {
   shipping_processing_fee?: number;
   shipping_processing_iva_amount?: number;
   shipping_base_iva_amount?: number | null;
+  shipping_insurance_amount?: number;
 
   platform_commission?: number;
   platform_commission_pct?: number;

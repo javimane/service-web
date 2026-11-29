@@ -72,6 +72,7 @@ const steps = [
       "Tocá el timbre en el domicilio indicado y confirmá el nombre del cliente.",
       "Solicitá al cliente el código QR de entrega y validalo en la app al entregarle el paquete.",
       "La entrega confirmada quedará registrada en tu resumen de viajes.",
+      "Si el cliente quiere dejarte una propina, podés recibirla en efectivo o acordar con él otra forma de pago por el chat del pedido. La propina es voluntaria.",
     ],
   },
   {

@@ -829,6 +829,13 @@ export default function LiquidationsSection() {
       {selectedLiquidation &&
         (() => {
           const isCancelled = selectedLiquidation.status === "cancelled";
+          const legacyInsurance = isCancelled || selectedLiquidation.status === "canceled"
+            ? 0
+            : Number(selectedLiquidation.shipping_insurance_amount ?? 0);
+          const shippingAndOtherDeductions =
+            Number(selectedLiquidation.other_deductions ?? 0) + legacyInsurance;
+          const hasSubsidizedShipping =
+            selectedLiquidation.shipping_base_iva_amount != null || legacyInsurance > 0;
           const hasChargeback =
             Number(selectedLiquidation.chargeback_deduction_amount ?? 0) > 0 ||
             Number(selectedLiquidation.chargeback_debt_amount ?? 0) > 0;
@@ -1014,14 +1021,11 @@ export default function LiquidationsSection() {
                     </span>
                   </div>
                 )}
-                {Number(selectedLiquidation.other_deductions ?? 0) > 0 && (
+                {shippingAndOtherDeductions > 0 && (
                   <div className="liq-detail-row">
-                    <span>{selectedLiquidation.shipping_base_iva_amount != null ? "Tarifa base del envío bonificado:" : "Otras deducciones:"}</span>
+                    <span>{hasSubsidizedShipping ? "Costo del envío bonificado:" : "Otras deducciones:"}</span>
                     <span className="liq-detail-deduction">
-                      -$
-                      {Number(
-                        selectedLiquidation.other_deductions,
-                      ).toLocaleString("es-AR")}
+                      -$ {shippingAndOtherDeductions.toLocaleString("es-AR")}
                     </span>
                   </div>
                 )}
