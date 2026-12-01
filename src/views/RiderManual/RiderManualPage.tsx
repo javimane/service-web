@@ -58,7 +58,8 @@ const steps = [
     Icon: Navigation,
     points: [
       "Transportá la mercadería en tu mochila térmica o baúl de forma estable.",
-      "Si hay demoras imprevistas por tráfico o lluvia, podés avisar desde el chat de soporte o llamar al cliente con el botón telefónico de la pantalla de ruta.",
+      "Desde la pantalla de ruta, podés llamar al cliente con el botón de teléfono o mandarle un mensaje por el chat del pedido.",
+      "Si hay demoras por tráfico o lluvia, avisale al cliente. Si necesitás ayuda, usá el chat de soporte.",
       "Respetá siempre las normas viales y usá casco.",
     ],
   },

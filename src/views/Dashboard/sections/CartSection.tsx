@@ -40,6 +40,7 @@ import CheckoutItemDetails from "@/components/CheckoutItemDetails/CheckoutItemDe
 import CheckoutFinancialCost from "@/components/CheckoutFinancialCost/CheckoutFinancialCost";
 import PaymentAddressCard from "@/components/PaymentAddressCard/PaymentAddressCard";
 import PickupDeadlineWarning from "@/components/PickupDeadlineWarning/PickupDeadlineWarning";
+import DeliveryTipNotice from "@/components/DeliveryTipNotice/DeliveryTipNotice";
 import ReturnsPolicyLink from "@/components/ReturnsPolicyLink/ReturnsPolicyLink";
 import QrPaymentConfirmedModal from "@/components/QrPaymentConfirmedModal/QrPaymentConfirmedModal";
 import {
@@ -1091,6 +1092,8 @@ export default function CartSection() {
                   </div>
                 </button>
               </div>
+
+              {!hasService && activeDeliveryType === "shipment" && <DeliveryTipNotice />}
 
               {currentCapacityError && !hasService && (
                 <p className="no-branches-warning" role="status">

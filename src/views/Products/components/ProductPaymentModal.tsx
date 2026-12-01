@@ -52,6 +52,7 @@ import CheckoutItemDetails from "@/components/CheckoutItemDetails/CheckoutItemDe
 import CheckoutFinancialCost from "@/components/CheckoutFinancialCost/CheckoutFinancialCost";
 import PaymentAddressCard from "@/components/PaymentAddressCard/PaymentAddressCard";
 import PickupDeadlineWarning from "@/components/PickupDeadlineWarning/PickupDeadlineWarning";
+import DeliveryTipNotice from "@/components/DeliveryTipNotice/DeliveryTipNotice";
 import QrPaymentConfirmedModal from "@/components/QrPaymentConfirmedModal/QrPaymentConfirmedModal";
 import {
   isQrPaymentConfirmed,
@@ -1152,6 +1153,8 @@ export default function ProductPaymentModal({
                     </div>
                   </button>
                 </div>
+
+                {deliveryType === "shipment" && <DeliveryTipNotice />}
 
                 {currentCapacityError && (
                   <p
