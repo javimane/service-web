@@ -17,6 +17,7 @@ export const API_ENDPOINTS = {
     updateEmail: `${API_BASE_URL}/api/auth/update-email`,
     updatePassword: `${API_BASE_URL}/api/auth/update-password`,
     resetPassword: `${API_BASE_URL}/api/auth/reset-password`,
+    completePasswordRecovery: `${API_BASE_URL}/api/auth/complete-password-recovery`,
     verifyOtp: `${API_BASE_URL}/api/auth/verify-otp`,
   },
   jobRequests: {

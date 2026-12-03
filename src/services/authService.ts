@@ -271,6 +271,12 @@ export const authService = {
       body: JSON.stringify(data),
     }),
 
+  completePasswordRecovery: (tokenHash: string, password: string) =>
+    apiClient<{ ok: true }>(API_ENDPOINTS.auth.completePasswordRecovery, {
+      method: "POST",
+      body: JSON.stringify({ token_hash: tokenHash, password }),
+    }),
+
   /**
    * @route POST /api/auth/verify-otp
    * @auth No

@@ -1,22 +1,20 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { authService } from "../../services/authService";
-import { useAuth } from "../../context/AuthContext";
 import BrandLogo from "../../components/BrandLogo/BrandLogo";
 import { ROUTES } from "../../routes/paths";
 import Link from "next/link";
 import "../../views/Login/LoginPage.css"; // Reutilizamos los estilos del Login
 
 export default function ResetPasswordPage() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const tokenHash = searchParams.get("token_hash");
-  const type = searchParams.get("type");
-  const { refreshSession } = useAuth();
-
-  const [isVerifying, setIsVerifying] = useState(true);
-  const [verifyError, setVerifyError] = useState("");
+  const tokens = searchParams.getAll("token_hash");
+  const types = searchParams.getAll("type");
+  const tokenHash = tokens.length === 1 && types.length === 1 &&
+    types[0] === "recovery" && /^[A-Za-z0-9_-]{1,256}$/.test(tokens[0])
+    ? tokens[0]
+    : null;
 
   const [formData, setFormData] = useState({ password: "", confirmPassword: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -26,38 +24,14 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const verificationAttempted = useRef(false);
-
-  useEffect(() => {
-    if (!tokenHash || !type) {
-      setVerifyError("Faltan parámetros de recuperación en el enlace.");
-      setIsVerifying(false);
-      return;
-    }
-
-    if (verificationAttempted.current) return;
-    verificationAttempted.current = true;
-
-    const verifyToken = async () => {
-      try {
-        await authService.verifyOtp({ token_hash: tokenHash, type });
-        await refreshSession(); // Cargar la sesión fresca
-        setIsVerifying(false);
-      } catch (err: any) {
-        setVerifyError(err.message || "El enlace de recuperación es inválido o ha expirado.");
-        setIsVerifying(false);
-      }
-    };
-
-    verifyToken();
-  }, [tokenHash, type, refreshSession]);
-
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.password) {
       newErrors.password = "La contraseña es requerida";
     } else if (formData.password.length < 6) {
       newErrors.password = "La contraseña debe tener al menos 6 caracteres";
+    } else if (formData.password.length > 72) {
+      newErrors.password = "La contraseña puede tener hasta 72 caracteres";
     }
 
     if (formData.password !== formData.confirmPassword) {
@@ -79,22 +53,19 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!tokenHash || isSubmitting || submitSuccess || !validate()) return;
 
     setIsSubmitting(true);
     setSubmitError("");
-    setSubmitSuccess(false);
 
     try {
-      await authService.updatePassword(formData.password);
+      await authService.completePasswordRecovery(tokenHash, formData.password);
+      setFormData({ password: "", confirmPassword: "" });
       setSubmitSuccess(true);
-      
-      // Esperar para que lea el mensaje de éxito antes de redirigir
-      setTimeout(() => {
-        router.push(ROUTES.dashboard);
-      }, 2000);
-    } catch (err: any) {
-      setSubmitError(err.message || "Ocurrió un error al actualizar la contraseña.");
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "No se pudo actualizar la contraseña.");
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -120,18 +91,17 @@ export default function ResetPasswordPage() {
       </div>
 
       <div className="login-right">
-        {isVerifying ? (
+        {submitSuccess ? (
           <div className="login-card">
-            <h2 className="login-title">Verificando...</h2>
-            <p className="login-subtitle">Aguarde un momento mientras validamos su solicitud segura.</p>
+            <h2 className="login-title">Contraseña actualizada</h2>
+            <p className="login-subtitle" role="status">Ya podés iniciar sesión con tu contraseña nueva.</p>
+            <Link href={ROUTES.login}>Ir al inicio de sesión</Link>
           </div>
-        ) : verifyError ? (
+        ) : !tokenHash ? (
           <div className="login-card">
-            <h2 className="login-title">Enlace Inválido</h2>
-            <p className="login-subtitle" style={{ color: "var(--error-color)" }}>{verifyError}</p>
-            <Link href={ROUTES.login} className="btn-primary" style={{ display: "block", textAlign: "center", textDecoration: "none", marginTop: "1rem" }}>
-              Volver al inicio de sesión
-            </Link>
+            <h2 className="login-title">Enlace inválido</h2>
+            <p className="auth-error-alert" role="alert">Solicitá un nuevo enlace de recuperación.</p>
+            <Link href={ROUTES.login}>Volver al inicio de sesión</Link>
           </div>
         ) : (
           <div className="login-card">
@@ -147,6 +117,7 @@ export default function ResetPasswordPage() {
                   <input
                     id="password"
                     name="password"
+                    autoComplete="new-password"
                     type={showPassword ? "text" : "password"}
                     value={formData.password}
                     onChange={handleChange}
@@ -169,6 +140,7 @@ export default function ResetPasswordPage() {
                   <input
                     id="confirmPassword"
                     name="confirmPassword"
+                    autoComplete="new-password"
                     type={showConfirmPassword ? "text" : "password"}
                     value={formData.confirmPassword}
                     onChange={handleChange}
@@ -185,14 +157,14 @@ export default function ResetPasswordPage() {
                 {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
               </div>
 
-              {submitError && <div className="auth-error-alert">{submitError}</div>}
-              {submitSuccess && (
-                <div className="auth-error-alert" style={{ background: 'rgba(64, 192, 87, 0.1)', borderColor: 'var(--success-color)', color: 'var(--success-color)' }}>
-                  Contraseña actualizada con éxito. Redirigiendo al panel...
+              {submitError && (
+                <div className="auth-error-alert" role="alert">
+                  <p>{submitError}</p>
+                  <Link href={ROUTES.login}>Volver al inicio de sesión</Link>
                 </div>
               )}
 
-              <button type="submit" className="btn-primary" disabled={isSubmitting || submitSuccess}>
+              <button type="submit" className="btn-primary" disabled={isSubmitting}>
                 {isSubmitting ? "Actualizando..." : "Actualizar Contraseña"}
               </button>
             </form>

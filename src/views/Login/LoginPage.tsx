@@ -232,7 +232,7 @@ export default function LoginPage({
     try {
       await authService.resetPassword({ email: formData.email });
       setResetMessage(
-        "Le enviamos un correo con las instrucciones para restablecer su contraseña.",
+        "Si tu cuenta tiene contraseña, te enviaremos un correo con las instrucciones. Si usás Google, elegí Continuar con Google.",
       );
     } catch (err: any) {
       setResetError(
