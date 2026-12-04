@@ -27,6 +27,7 @@
   text-decoration: none;
 }
 .food-stores__cover {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 8;
@@ -45,7 +46,19 @@
   background: color-mix(in srgb, var(--accent-color) 12%, var(--bg-card));
   color: var(--accent-color);
 }
-.food-stores__card img { width: 100%; height: 100%; object-fit: cover; }
+.food-stores__cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.food-stores__logo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .food-stores__info {
   display: flex;
   align-items: baseline;
