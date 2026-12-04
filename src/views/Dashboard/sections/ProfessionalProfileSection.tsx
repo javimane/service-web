@@ -790,7 +790,12 @@ export default function ProfessionalProfileSection() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      if (!userId) return;
+      if (!userId || !professionalId) {
+        throw new Error("No pudimos identificar tu perfil profesional.");
+      }
+      if (yearsExperience !== "" && (!Number.isInteger(yearsExperience) || yearsExperience < 0)) {
+        throw new Error("Ingresá los años de experiencia como un número entero desde cero.");
+      }
 
       const profileResult = await updateProfileAction({
         id: userId,
@@ -802,23 +807,20 @@ export default function ProfessionalProfileSection() {
       if (profileResult?.serverError)
         throw new Error(profileResult.serverError);
 
-      if (professionalId) {
-        const professionalResult = await updateProfessionalAction({
-          id: professionalId,
-          data: {
-            bio: description || null,
-            specialty: specialty || null,
-            is_matriculate: isMatriculate,
-            emergency: attendsEmergency,
-            web_url: webUrl || null,
-            years_experience:
-              yearsExperience === "" ? null : Number(yearsExperience),
-          },
-          token: getAccessToken(),
-        });
-        if (professionalResult?.serverError) {
-          throw new Error(professionalResult.serverError);
-        }
+      const professionalResult = await updateProfessionalAction({
+        id: professionalId,
+        data: {
+          bio: description || null,
+          specialty: specialty.trim() || null,
+          is_matriculate: isMatriculate,
+          emergency: attendsEmergency,
+          web_url: webUrl || null,
+          years_experience: yearsExperience === "" ? null : yearsExperience,
+        },
+        token: getAccessToken(),
+      });
+      if (professionalResult?.serverError || !professionalResult?.data) {
+        throw new Error(professionalResult?.serverError || "No se pudieron guardar los cambios del perfil.");
       }
     },
     onSuccess: () => {
@@ -828,8 +830,8 @@ export default function ProfessionalProfileSection() {
       });
       setSavedMessage("Los cambios del perfil se guardaron correctamente.");
     },
-    onError: () => {
-      setSavedMessage("No se pudieron guardar los cambios del perfil.");
+    onError: (error) => {
+      setSavedMessage(error.message);
     },
   });
 

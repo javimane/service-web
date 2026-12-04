@@ -1018,14 +1018,14 @@ export default function ProfilePage({
               </div>
               <span className="stat-label">TRABAJOS</span>
             </div>
-            <div className="stat-item">
-              <div className="stat-content">
-                <span className="stat-value">
-                  {professional.years_experience || "1"}a
-                </span>
+            {professional.years_experience != null && (
+              <div className="stat-item">
+                <div className="stat-content">
+                  <span className="stat-value">{professional.years_experience}a</span>
+                </div>
+                <span className="stat-label">EXP.</span>
               </div>
-              <span className="stat-label">EXP.</span>
-            </div>
+            )}
           </div>
 
           <PaymentMethodsCard methods={paymentMethods} />

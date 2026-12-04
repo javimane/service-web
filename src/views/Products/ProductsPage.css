@@ -283,45 +283,29 @@
   box-shadow: 0 4px 12px var(--accent-transparent);
 }
 
-.products-page__pagination {
+.products-page__load-more {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 1.2rem;
   flex-wrap: wrap;
-}
-
-.products-page__pagination-btn {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--surface-soft);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: var(--weight-extrabold);
-  padding: 12px 24px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.products-page__pagination-btn:hover:not(:disabled) {
-  background: var(--accent-color);
-  color: #ffffff;
-  transform: translateY(-2px);
-  border-color: var(--accent-color);
-}
-
-.products-page__pagination-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.products-page__pagination-info {
-  font-size: 0.95rem;
-  font-weight: var(--weight-extrabold);
+  gap: var(--space-3);
+  min-height: 1px;
+  margin-top: var(--space-5);
   color: var(--text-secondary);
-  font-family: inherit;
+}
+
+.products-page__load-more > [role="status"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+}
+
+.products-page__load-more-button {
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+  line-height: 1;
 }
 
 /* Badges */

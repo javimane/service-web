@@ -10,7 +10,7 @@ import {
   Loader2,
   Flame,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { getProductsAction } from "../../app/actions/products";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
@@ -94,8 +94,6 @@ export default function ProductsPage() {
     brand: urlBrand || defaultFilters.brand,
     ean: defaultFilters.ean,
   }));
-  const [page, setPage] = useState(1);
-
   const [showFilters, setShowFilters] = useState(false);
 
   const [searchInput, setSearchInput] = useState(urlSearch || "");
@@ -248,12 +246,23 @@ export default function ProductsPage() {
     gcTime: 1000 * 60 * 60 * 24,
   });
 
-  const { data: productsData, isLoading } = useQuery({
-    queryKey: ["products", effectiveFilters, page, professionalIdParam],
-    queryFn: async () => {
+  const {
+    data: productsData,
+    isLoading,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoadingError,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ["products", "infinite", effectiveFilters, professionalIdParam],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
       const professionalId = Number(professionalIdParam);
       const params = {
-        page,
+        page: pageParam,
         limit: Number(effectiveFilters.limit),
         include_pagination: true,
         professionalId:
@@ -304,57 +313,59 @@ export default function ProductsPage() {
           effectiveFilters.free_shipping === "true" ? true : undefined,
       };
       const result = await getProductsAction(params);
-      return result?.data;
+      const response = result?.data;
+      if (Array.isArray(response)) return { items: response, count: response.length, totalPages: 1 };
+      if (!Array.isArray(response?.data)) {
+        throw new Error(result?.serverError || "No pudimos cargar los productos.");
+      }
+      return {
+        items: response.data,
+        count: Number(response.count ?? response.data.length),
+        totalPages: Number(response.totalPages ?? pageParam),
+      };
     },
+    getNextPageParam: (lastPage, _pages, page) =>
+      page < lastPage.totalPages ? page + 1 : undefined,
     staleTime: 1000 * 60 * 5, // 5 minutos
     gcTime: 1000 * 60 * 15,
   });
 
-  const normalizedProductsResponse = useMemo(() => {
-    if (Array.isArray(productsData)) {
-      return {
-        data: productsData,
-        count: productsData.length,
-        page: 1,
-        limit: productsData.length || Number(filters.limit),
-        totalPages: 1,
-      };
-    }
+  const isDebouncingTextFilters =
+    filters.brand !== debouncedTextFilters.brand ||
+    filters.ean !== debouncedTextFilters.ean;
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const supportsObserver = typeof IntersectionObserver !== "undefined";
 
-    if (productsData && Array.isArray((productsData as any).data)) {
-      const paginatedData = productsData as any;
-      return {
-        data: paginatedData.data,
-        count: Number(paginatedData.count ?? paginatedData.data.length),
-        page: Number(paginatedData.page ?? page),
-        limit: Number(paginatedData.limit ?? filters.limit),
-        totalPages: Number(paginatedData.totalPages ?? 1),
-      };
-    }
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || !supportsObserver || !hasNextPage || isFetching ||
+      isFetchNextPageError || isDebouncingTextFilters) return;
 
-    return {
-      data: [],
-      count: 0,
-      page,
-      limit: Number(filters.limit),
-      totalPages: 1,
-    };
-  }, [productsData, page, filters.limit]);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        void fetchNextPage({ cancelRefetch: false });
+      }
+    }, { rootMargin: "0px 0px 240px 0px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isDebouncingTextFilters, isFetchNextPageError, isFetching, productsData, supportsObserver]);
 
   const productsList = useMemo(() => {
-    if (!normalizedProductsResponse.data.length) return [];
+    if (!productsData) return [];
     const professionalId = professionalIdParam
       ? Number(professionalIdParam)
       : null;
-    const professionalFilteredProducts = normalizedProductsResponse.data.filter(
+    const seen = new Set<string>();
+    const professionalFilteredProducts = productsData.pages.flatMap(({ items }) => items).filter(
       (item: any) => {
-        if (!professionalId) return true;
-        const sellers = Array.isArray(item?.ProfessionalProducts)
-          ? item.ProfessionalProducts
-          : [];
-        return sellers.some(
-          (seller: any) => Number(seller?.professional_id) === professionalId,
-        );
+        if (seen.has(item.id)) return false;
+        if (professionalId &&
+          (!Array.isArray(item.ProfessionalProducts) ||
+            !item.ProfessionalProducts.some((seller: any) => Number(seller?.professional_id) === professionalId))) {
+          return false;
+        }
+        seen.add(item.id);
+        return true;
       },
     );
 
@@ -455,7 +466,7 @@ export default function ProductsPage() {
         _original: item,
       };
     });
-  }, [normalizedProductsResponse, professionalIdParam]);
+  }, [productsData, professionalIdParam]);
 
   const handleFilterChange = (key: string, value: any) => {
     setFilters((prev) => {
@@ -478,14 +489,6 @@ export default function ProductsPage() {
         scroll: false,
       });
     }
-    setPage(1);
-  };
-
-  const handlePageChange = (nextPage: number) => {
-    if (!normalizedProductsResponse.totalPages) return;
-    setPage(
-      Math.min(Math.max(nextPage, 1), normalizedProductsResponse.totalPages),
-    );
   };
 
   const activeFiltersCount = useMemo(
@@ -496,10 +499,6 @@ export default function ProductsPage() {
       ).length,
     [filters],
   );
-
-  const isDebouncingTextFilters =
-    filters.brand !== debouncedTextFilters.brand ||
-    filters.ean !== debouncedTextFilters.ean;
 
   // Suggestions: match product names from already-loaded data
   const suggestions = useMemo(() => {
@@ -521,7 +520,6 @@ export default function ProductsPage() {
     const trimmed = value.trim();
     setFilters((prev) => ({ ...prev, search: trimmed }));
     setDebouncedTextFilters((prev) => ({ ...prev, search: trimmed }));
-    setPage(1);
     setShowSuggestions(false);
   };
 
@@ -538,7 +536,6 @@ export default function ProductsPage() {
       brand: "",
       ean: "",
     });
-    setPage(1);
   };
 
   const currentCategoryName = useMemo(() => {
@@ -576,7 +573,9 @@ export default function ProductsPage() {
                   ? "Buscando..."
                   : isLoading
                     ? "Cargando..."
-                    : `${normalizedProductsResponse.count} productos encontrados`}
+                    : isLoadingError
+                      ? "Catálogo de Sercio"
+                      : `${productsData?.pages.at(-1)?.count ?? 0} productos encontrados`}
               </p>
             </div>
           </div>
@@ -786,7 +785,7 @@ export default function ProductsPage() {
               </AsyncWrapper>
             </div>
 
-            {!isLoading && productsList.length === 0 && (
+            {!isLoading && !isLoadingError && !isFetchNextPageError && !hasNextPage && productsList.length === 0 && (
               <div className="products-page__empty">
                 <Search size={48} />
                 <h3>No encontramos resultados</h3>
@@ -797,29 +796,28 @@ export default function ProductsPage() {
               </div>
             )}
 
-            {!isLoading && normalizedProductsResponse.totalPages > 1 && (
-              <div className="products-page__pagination">
-                <button
-                  type="button"
-                  className="products-page__pagination-btn"
-                  onClick={() => handlePageChange(page - 1)}
-                  disabled={page <= 1}
-                >
-                  Anterior
-                </button>
-
-                <span className="products-page__pagination-info">
-                  Página {page} de {normalizedProductsResponse.totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  className="products-page__pagination-btn"
-                  onClick={() => handlePageChange(page + 1)}
-                  disabled={page >= normalizedProductsResponse.totalPages}
-                >
-                  Siguiente
-                </button>
+            {(hasNextPage || isLoadingError) && (
+              <div className="products-page__load-more" ref={loadMoreRef}>
+                {isFetchingNextPage ? (
+                  <span role="status"><Loader2 size={16} className="btn-spinner" aria-hidden="true" /> Cargando más productos…</span>
+                ) : (isLoadingError || isFetchNextPageError || !supportsObserver) && (
+                  <>
+                    {(isLoadingError || isFetchNextPageError) && (
+                      <span role="status">No pudimos cargar {isFetchNextPageError ? "más productos" : "los productos"}.</span>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-secondary products-page__load-more-button"
+                      disabled={isFetching}
+                      onClick={() => {
+                        if (isLoadingError) void refetch();
+                        else void fetchNextPage({ cancelRefetch: false });
+                      }}
+                    >
+                      {isLoadingError || isFetchNextPageError ? "Reintentar" : "Cargar más productos"}
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>

@@ -17,7 +17,7 @@ import {
   ChevronRight,
   Flame,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { getProfessionalDetailAction } from "../../app/actions/professionals";
 import { getProductsAction, getProfessionalProductCategoriesAction } from "../../app/actions/products";
 import {
@@ -73,7 +73,7 @@ export default function ProfessionalStorePage() {
   const [debouncedEan, setDebouncedEan] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">(foodStore ? "list" : "grid");
   const [showFilters, setShowFilters] = useState(false);
-  const [page, setPage] = useState(1);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const offerSliderRef = useRef<HTMLDivElement>(null);
@@ -273,7 +273,10 @@ export default function ProfessionalStorePage() {
     });
   }, [offerProductsData, id]);
 
-  const { data: productsData, isLoading: loadingProducts } = useQuery({
+  const {
+    data: productsData, isLoading: loadingProducts, isLoadingError,
+    isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, fetchNextPage, refetch,
+  } = useInfiniteQuery({
     queryKey: [
       "store-products",
       id,
@@ -287,12 +290,14 @@ export default function ProfessionalStorePage() {
       filters.wholesale,
       filters.is_offer,
       filters.sortBy,
-      page,
+      "infinite",
     ],
-    queryFn: async () => {
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
       const result = await getProductsAction({
-        page,
+        page: pageParam,
         limit: 20,
+        include_pagination: true,
         professionalId: id ? Number(id) : undefined,
         name: filters.search || undefined,
         categoryId:
@@ -306,27 +311,46 @@ export default function ProfessionalStorePage() {
         is_offer: filters.is_offer || undefined,
         sortBy: filters.sortBy,
       });
-      return result?.data;
+      const response = result?.data;
+      if (!Array.isArray(response?.data)) {
+        throw new Error(result?.serverError || "No pudimos cargar los productos de la tienda.");
+      }
+      return {
+        items: response.data,
+        count: Number(response.count ?? response.data.length),
+        totalPages: Number(response.totalPages ?? pageParam),
+      };
     },
+    getNextPageParam: (last, _pages, page) => page < last.totalPages ? page + 1 : undefined,
     enabled: !!id && (!foodStore || !!storeCategoryId),
     staleTime: 1000 * 60 * 5, // 5 minutos
     gcTime: 1000 * 60 * 15,
   });
 
-  const normalized = useMemo(() => {
-    if (!productsData) return { data: [], count: 0, totalPages: 1 };
-    if (Array.isArray(productsData))
-      return { data: productsData, count: productsData.length, totalPages: 1 };
-    const p = productsData as any;
-    return {
-      data: Array.isArray(p.data) ? p.data : [],
-      count: Number(p.count ?? 0),
-      totalPages: Number(p.totalPages ?? 1),
-    };
-  }, [productsData]);
+  const totalProducts = productsData?.pages.at(-1)?.count ?? 0;
+  const supportsObserver = typeof IntersectionObserver !== "undefined";
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!supportsObserver || !target || !hasNextPage || isFetching || isFetchNextPageError) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        void fetchNextPage({ cancelRefetch: false });
+      }
+    }, { rootMargin: "0px 0px 240px 0px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetching, isFetchNextPageError, loadingPro, productsData, supportsObserver]);
 
   const productsList = useMemo(() => {
-    return normalized.data.map((item: any) => {
+    const uniqueProducts = new Map<string, any>();
+    for (const page of productsData?.pages ?? []) {
+      for (const item of page.items) {
+        if (!uniqueProducts.has(item.id)) uniqueProducts.set(item.id, item);
+      }
+    }
+    return Array.from(uniqueProducts.values()).map((item) => {
       const images = item.Images || [];
       const sorted = [...images].sort(
         (a: any, b: any) => (a.display_order || 0) - (b.display_order || 0),
@@ -383,7 +407,7 @@ export default function ProfessionalStorePage() {
         hasLastUnit: myEntry?.stock != null && Number(myEntry.stock) === 1,
       };
     });
-  }, [normalized, id]);
+  }, [productsData, id]);
 
   const profile = professional?.Profile;
   const company = professional?.Companies?.[0] || professional?.Company;
@@ -407,7 +431,6 @@ export default function ProfessionalStorePage() {
 
       return { ...prev, [key]: value };
     });
-    setPage(1);
   };
 
   const handleSearchSubmit = () => {
@@ -438,7 +461,6 @@ export default function ProfessionalStorePage() {
   const clearFilters = () => {
     setFilters(defaultFilters);
     setSearchInput("");
-    setPage(1);
   };
 
   const activeFiltersCount = Object.entries(filters).filter(
@@ -512,7 +534,7 @@ export default function ProfessionalStorePage() {
               </div>
               <h1 className="store-banner__name">{storeName}</h1>
               <p className="store-banner__meta">
-                {normalized.count} producto{normalized.count !== 1 ? "s" : ""}{" "}
+                {totalProducts} producto{totalProducts !== 1 ? "s" : ""}{" "}
                 disponibles
               </p>
             </div>
@@ -525,7 +547,7 @@ export default function ProfessionalStorePage() {
           <nav aria-label="Filtrar comidas" className="store-food-categories">
             {[{ id: "all", name: "Todas" }, ...menuSubcategories].map((item: { id: string; name: string }) => (
               <button key={item.id} type="button" aria-pressed={filters.subcategoryId === item.id}
-                onClick={() => { setFilters((current) => ({ ...current, subcategoryId: item.id })); setPage(1); }}>
+                onClick={() => setFilters((current) => ({ ...current, subcategoryId: item.id }))}>
                 {item.name}
               </button>
             ))}
@@ -915,7 +937,7 @@ export default function ProfessionalStorePage() {
             <p className="store-count">
               {loadingProducts
                 ? "Buscando..."
-                : `${normalized.count} producto${normalized.count !== 1 ? "s" : ""}`}
+                : `${totalProducts} producto${totalProducts !== 1 ? "s" : ""}`}
             </p>
 
             {loadingProducts ? (
@@ -923,7 +945,7 @@ export default function ProfessionalStorePage() {
                 <Loader2 size={36} className="animate-spin" />
                 <p>Cargando productos...</p>
               </div>
-            ) : productsList.length === 0 ? (
+            ) : !isLoadingError && !hasNextPage && productsList.length === 0 ? (
               <div className="store-empty">
                 <Package size={52} />
                 <h3>Sin productos disponibles</h3>
@@ -1049,27 +1071,25 @@ export default function ProfessionalStorePage() {
               </div>
             )}
 
-            {!loadingProducts && normalized.totalPages > 1 && (
-              <div className="store-pagination">
-                <button
-                  className="store-pagination__btn"
-                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                  disabled={page <= 1}
-                >
-                  <ChevronLeft size={16} /> Anterior
-                </button>
-                <span className="store-pagination__info">
-                  Página {page} de {normalized.totalPages}
-                </span>
-                <button
-                  className="store-pagination__btn"
-                  onClick={() =>
-                    setPage((p) => Math.min(p + 1, normalized.totalPages))
-                  }
-                  disabled={page >= normalized.totalPages}
-                >
-                  Siguiente <ChevronRight size={16} />
-                </button>
+            {(hasNextPage || isLoadingError) && (
+              <div className="store-pagination" ref={loadMoreRef}>
+                {isFetchingNextPage ? (
+                  <span className="store-pagination__info" role="status">
+                    <Loader2 size={16} className="btn-spinner" aria-hidden="true" /> Cargando más productos…
+                  </span>
+                ) : (isLoadingError || isFetchNextPageError || !supportsObserver) && (
+                  <button
+                    type="button"
+                    className="store-pagination__btn"
+                    disabled={isFetching}
+                    onClick={() => {
+                      if (isLoadingError) void refetch();
+                      else void fetchNextPage({ cancelRefetch: false });
+                    }}
+                  >
+                    {isLoadingError || isFetchNextPageError ? "Reintentar carga de productos" : "Cargar más productos"}
+                  </button>
+                )}
               </div>
             )}
           </section>
