@@ -43,6 +43,10 @@ const NearbyProductsSection = dynamic(
   () => import("./sections/NearbyProductsSection"),
   { ssr: false },
 );
+const ProduceProductsSection = dynamic(
+  () => import("./sections/ProduceProductsSection"),
+  { ssr: false },
+);
 const OfferProductsSection = dynamic(
   () => import("./sections/OfferProductsSection"),
   { ssr: false },
@@ -302,6 +306,8 @@ export default function HomePage() {
         <BannerCarousel />
         <FoodCategoryCarousel />
         <FoodStoresSection provinceId={userProvinceId} />
+        <ProduceProductsSection collection="fruit" provinceId={userProvinceId} />
+        <ProduceProductsSection collection="vegetables" provinceId={userProvinceId} />
         <CategoriesSection />
 
         <OfferProductsSection
