@@ -36,6 +36,7 @@ const steps = [
       "Cada oferta muestra: origen (local comercial), destino (domicilio del cliente), distancia estimada y flete base.",
       "Verificá el peso del envío (ej: si vas en moto, el límite estándar es de 30 kg).",
       "Tenés 30 segundos para aceptar la orden antes de que se ofrezca a otro repartidor.",
+      "Los pedidos que se retiran en Mercados Cooperativos se asignan exclusivamente a repartidores con auto, camioneta o camión. Por políticas de los mercados, las motos no tienen permitido el ingreso.",
     ],
   },
   {
