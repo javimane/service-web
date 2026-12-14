@@ -9,6 +9,7 @@ import {
   Power,
   Receipt,
   RotateCcw,
+  ShieldCheck,
   Store,
 } from "lucide-react";
 import "./RiderManualPage.css";
@@ -127,6 +128,38 @@ const capacities = [
   },
 ] as const;
 
+const roadSafetyVideoBase =
+  "https://ykhyofibslcmsjtxbmrt.supabase.co/storage/v1/object/public/sercio-public-videos";
+
+const roadSafetyTopics = [
+  {
+    title: "Introducción",
+    videos: [
+      { title: "Seguridad vial · Parte 1", file: "Video seguridad vial 1.mp4" },
+      { title: "Seguridad vial · Parte 2", file: "Seguridad vial video 2.mp4" },
+    ],
+  },
+  {
+    title: "Cruces y puntos ciegos",
+    videos: [
+      { title: "Cruce por la derecha", file: "Cruze de la derecha.mp4" },
+      { title: "Velocidad en cruces peatonales", file: "Reducir velocidad en cruzes peatonales.mp4" },
+      { title: "Punto ciego en autos", file: "Punto ciego auto.mp4" },
+      { title: "Punto ciego en motos", file: "Punto ciego moto.mp4" },
+      { title: "Giro de un camión cerca de un ciclista", file: "Truck_turning_near_cyclist_d2872507.mp4" },
+    ],
+  },
+  {
+    title: "Hábitos durante el reparto",
+    videos: [
+      { title: "Mantener la calma", file: "Mantener la calma.mp4" },
+      { title: "Mirar el teléfono con el vehículo detenido", file: "Mirar telefono en estado detenido.mp4" },
+      { title: "Llevar los pedidos bien sujetos", file: "Pedidos bien sujetos.mp4" },
+      { title: "Cierre de la capacitación", file: "Video final.mp4" },
+    ],
+  },
+] as const;
+
 export default function RiderManualPage() {
   return (
     <div className="rider-manual">
@@ -172,6 +205,9 @@ export default function RiderManualPage() {
                 {step.title}
               </a>
             ))}
+            <a href="#seguridad-vial">
+              <span>↳</span>Seguridad vial
+            </a>
             <a href="#capacidades">
               <span>↳</span>Límites de carga
             </a>
@@ -205,9 +241,56 @@ export default function RiderManualPage() {
                       <li key={point}>{point}</li>
                     ))}
                   </ul>
+                  {id === "en-ruta" && (
+                    <a className="rider-manual__safety-link" href="#seguridad-vial">
+                      Ver videos de seguridad vial
+                    </a>
+                  )}
                 </div>
               </section>
             ))}
+
+            <section
+              id="seguridad-vial"
+              className="rider-manual__safety"
+              aria-labelledby="seguridad-vial-title"
+            >
+              <div className="rider-manual__safety-heading">
+                <ShieldCheck aria-hidden="true" />
+                <div>
+                  <h2 id="seguridad-vial-title">Seguridad vial</h2>
+                  <p>Videos de capacitación para repartidores.</p>
+                </div>
+              </div>
+              {roadSafetyTopics.map(({ title, videos }) => (
+                <div className="rider-manual__safety-topic" key={title}>
+                  <h3>{title}</h3>
+                  <div className="rider-manual__video-grid">
+                    {videos.map(({ title: videoTitle, file }) => {
+                      const url = `${roadSafetyVideoBase}/${encodeURIComponent(file)}`;
+                      return (
+                        <figure className="rider-manual__video-card" key={file}>
+                          <video
+                            className="rider-manual__video"
+                            src={url}
+                            controls
+                            playsInline
+                            preload="none"
+                            aria-label={videoTitle}
+                          />
+                          <figcaption>
+                            <strong>{videoTitle}</strong>
+                            <a href={url} target="_blank" rel="noreferrer" aria-label={`Abrir video: ${videoTitle}`}>
+                              Abrir video <ArrowUpRight aria-hidden="true" />
+                            </a>
+                          </figcaption>
+                        </figure>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </section>
 
             <section
               id="capacidades"

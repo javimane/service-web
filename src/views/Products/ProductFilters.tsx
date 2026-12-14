@@ -4,6 +4,13 @@ import FilterPanel from "../../components/Filters/FilterPanel";
 import type { FilterSection } from "../../components/Filters/FilterPanel";
 import "./ProductFilters.css";
 
+const quickFilters = [
+  { key: "is_offer", label: "Solo ofertas" },
+  { key: "wholesale", label: "Por mayor" },
+  { key: "interest_free_installments", label: "Cuotas sin interés" },
+  { key: "free_shipping", label: "Envío gratis" },
+];
+
 export default function ProductFilters({
   filters,
   categories,
@@ -19,42 +26,6 @@ export default function ProductFilters({
   router,
 }) {
   const sections: FilterSection[] = [
-    {
-      type: "chips",
-      label: "Ofertas",
-      filterKey: "is_offer",
-      options: [
-        { value: "all", label: "Todos" },
-        { value: "true", label: "Solo ofertas 🔥" },
-      ],
-    },
-    {
-      type: "chips",
-      label: "Venta Mayorista",
-      filterKey: "wholesale",
-      options: [
-        { value: "all", label: "Todos" },
-        { value: "true", label: "Por mayor" },
-      ],
-    },
-    {
-      type: "chips",
-      label: "Cuotas sin interés",
-      filterKey: "interest_free_installments",
-      options: [
-        { value: "all", label: "Todos" },
-        { value: "true", label: "Con cuotas sin interés" },
-      ],
-    },
-    {
-      type: "chips",
-      label: "Envío gratis",
-      filterKey: "free_shipping",
-      options: [
-        { value: "all", label: "Todos" },
-        { value: "true", label: "Con envío gratis" },
-      ],
-    },
     {
       type: "select",
       label: "Provincia",
@@ -83,7 +54,7 @@ export default function ProductFilters({
       filterKey: "subcategoryId",
       allLabel:
         filters.categoryId === "all"
-          ? "Seleccioná primero una categoría"
+          ? "Elegí una categoría primero"
           : "Todas las subcategorías",
       allValue: "all",
       options: (subcategories || []).map((s: any) => ({
@@ -113,7 +84,7 @@ export default function ProductFilters({
   ];
 
   return (
-    <aside className={`products-sidebar ${showFilters ? "active" : ""}`}>
+    <aside className={`products-sidebar catalog-filters ${showFilters ? "active" : ""}`}>
       <div className="products-sidebar__header">
         <h3>Filtros</h3>
         <button
@@ -123,6 +94,21 @@ export default function ProductFilters({
         >
           <X size={20} />
         </button>
+      </div>
+
+      <div className="products-sidebar__options">
+        {quickFilters.map(({ key, label }) => (
+          <label key={key} className="catalog-filters__option">
+            <input
+              type="checkbox"
+              checked={filters[key] === "true"}
+              onChange={(event) =>
+                onFilterChange(key, event.target.checked ? "true" : "all")
+              }
+            />
+            {label}
+          </label>
+        ))}
       </div>
 
       <FilterPanel

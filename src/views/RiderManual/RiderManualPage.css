@@ -314,6 +314,96 @@
   color: var(--brand-blue);
 }
 
+.rider-manual__safety-link {
+  display: inline-block;
+  margin-top: var(--space-4);
+  color: var(--brand-blue);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+}
+
+.rider-manual__safety {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6);
+  scroll-margin-top: var(--space-5);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.rider-manual__safety-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.rider-manual__safety-heading > svg {
+  flex-shrink: 0;
+  color: var(--brand-blue);
+}
+
+.rider-manual__safety-heading h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-extrabold);
+}
+
+.rider-manual__safety-heading p {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.rider-manual__safety-topic h3 {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.rider-manual__video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.rider-manual__video-card {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+}
+
+.rider-manual__video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--surface-contrast);
+}
+
+.rider-manual__video-card figcaption {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+}
+
+.rider-manual__video-card a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  color: var(--brand-blue);
+  text-decoration: underline;
+}
+
+.rider-manual__video-card a svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
 .rider-manual__capacities {
   scroll-margin-top: var(--space-5);
   margin-top: var(--space-4);
@@ -439,6 +529,14 @@
 
   .rider-manual__capacities {
     padding: var(--space-4);
+  }
+
+  .rider-manual__safety {
+    padding: var(--space-4);
+  }
+
+  .rider-manual__video-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rider-manual__capacity-row {

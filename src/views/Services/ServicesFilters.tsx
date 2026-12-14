@@ -61,7 +61,7 @@ export default function ServicesFilters({
 
   return (
     <FilterPanel
-      className="services-filters"
+      className="services-filters catalog-filters"
       sections={sections}
       filters={filters}
       onFilterChange={(key, value) => onFilterChange({ [key]: value })}

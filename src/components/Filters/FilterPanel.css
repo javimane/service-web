@@ -1,3 +1,24 @@
+.catalog-filters {
+  --filters-top: calc(var(--navbar-height) + var(--space-4));
+  position: sticky;
+  top: var(--filters-top);
+  align-self: start;
+  max-height: calc(100dvh - var(--filters-top) - var(--space-4));
+  overflow-y: auto;
+}
+
+.catalog-filters > * {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .catalog-filters {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 .filter-panel {
   display: flex;
   flex-direction: column;
@@ -230,4 +251,80 @@
 
 .filter-panel__reset-btn:hover svg {
   transform: rotate(-180deg);
+}
+
+.catalog-filters__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-6);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.catalog-filters__option input {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent-color);
+}
+
+.catalog-filters.filter-panel,
+.catalog-filters .filter-panel {
+  gap: var(--space-2);
+}
+
+.catalog-filters .filter-panel__section {
+  gap: var(--space-1);
+}
+
+.catalog-filters :is(select, .filter-panel__text-input, .filter-panel__search input, .filter-panel__price-range input) {
+  min-width: 0;
+  height: var(--space-8);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-base);
+  border-radius: var(--radius-sm);
+}
+
+.catalog-filters .filter-panel__select-wrapper select,
+.catalog-filters .filter-section__select-wrapper select {
+  padding-right: var(--space-8);
+}
+
+.catalog-filters .filter-panel__select-arrow {
+  right: var(--space-2);
+}
+
+.catalog-filters .filter-panel__search input {
+  padding-left: var(--space-8);
+}
+
+.catalog-filters .filter-panel__search-icon {
+  left: var(--space-2);
+}
+
+.filter-panel__dropdown-wrapper {
+  margin-top: var(--space-1);
+}
+
+.filter-panel__dropdown-wrapper .filter-panel__dropdown {
+  border-radius: var(--radius-md);
+  border-color: var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  padding: var(--space-2);
+}
+
+.catalog-filters .filter-panel__dropdown-wrapper {
+  margin-top: 0;
+}
+
+.catalog-filters .filter-panel__dropdown {
+  min-height: var(--space-8);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-base);
+  border-radius: var(--radius-sm);
 }

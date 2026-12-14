@@ -56,7 +56,7 @@ export default function CategoriesFilters({
     {
       type: "search",
       label: "BÚSQUEDA",
-      placeholder: "Buscar nombre, rubro, o especialidad...",
+      placeholder: "Nombre, rubro o especialidad",
       filterKey: "name",
     },
     {
@@ -109,10 +109,8 @@ export default function CategoriesFilters({
     }
   };
 
-  const provinceSelectOptions = [];
-
   return (
-    <aside className="categories-sidebar">
+    <aside className="categories-sidebar catalog-filters">
       <div className="categories-sidebar__header">
         <h2 className="categories-sidebar__title">
           Encontrá a tu profesional
@@ -162,26 +160,23 @@ export default function CategoriesFilters({
         </div>
       </div>
 
-      <div className="preferences-box">
+      <div className="filter-section">
         <span className="filter-section__label">PREFERENCIAS</span>
-        <div className="preferences-list">
+        <div className="categories-sidebar__preferences">
           {[
-            { key: "urgentOnly", label: "SOLO URGENCIAS", checked: urgentOnly },
-            { key: "publicStoreOnly", label: "COMERCIO AL PÚBLICO", checked: publicStoreOnly },
-            { key: "verifiedOnly", label: "SOLO VERIFICADOS", checked: verifiedOnly },
-            { key: "matriculatedOnly", label: "SOLO MATRICULADOS", checked: matriculatedOnly },
+            { key: "urgentOnly", label: "Solo urgencias", checked: urgentOnly },
+            { key: "publicStoreOnly", label: "Comercio al público", checked: publicStoreOnly },
+            { key: "verifiedOnly", label: "Solo verificados", checked: verifiedOnly },
+            { key: "matriculatedOnly", label: "Solo matriculados", checked: matriculatedOnly },
           ].map((pref) => (
-            <div key={pref.key} className="pref-row">
-              <label className="ios-toggle">
-                <input
-                  type="checkbox"
-                  checked={pref.checked}
-                  onChange={() => onToggleChange(pref.key, !pref.checked)}
-                />
-                <span className="ios-toggle__slider" />
-              </label>
-              <span className="pref-label">{pref.label}</span>
-            </div>
+            <label key={pref.key} className="catalog-filters__option">
+              <input
+                type="checkbox"
+                checked={pref.checked}
+                onChange={(event) => onToggleChange(pref.key, event.target.checked)}
+              />
+              {pref.label}
+            </label>
           ))}
         </div>
       </div>

@@ -1,3 +1,9 @@
+:root {
+  --navbar-top-height: 64px;
+  --navbar-bottom-height: 42px;
+  --navbar-height: calc(var(--navbar-top-height) + var(--navbar-bottom-height) + 2px);
+}
+
 .navbar {
   position: sticky;
   top: 0;
@@ -20,7 +26,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  height: var(--navbar-top-height);
   gap: 1.5rem;
 }
 
@@ -39,7 +45,7 @@
   align-items: center;
   justify-content: center;
   gap: 0;
-  height: 42px;
+  height: var(--navbar-bottom-height);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -50,6 +56,10 @@
 
 /* On mobile: hide bottom nav */
 @media (max-width: 1080px) {
+  :root {
+    --navbar-height: calc(var(--navbar-top-height) + 1px);
+  }
+
   .navbar__bottom {
     display: none;
   }

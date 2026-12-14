@@ -1,14 +1,13 @@
 .products-sidebar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-2);
+  min-width: 0;
   background: var(--bg-card);
-  padding: var(--space-6);
+  padding: var(--space-3);
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-card);
-  position: sticky;
-  top: 100px;
 }
 
 .products-sidebar__header {
@@ -18,10 +17,16 @@
 }
 
 .products-sidebar__header h3 {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--weight-black);
   margin: 0;
   color: var(--text-primary);
+}
+
+.products-sidebar__options {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-1) var(--space-2);
 }
 
 .close-filters-btn {
@@ -70,12 +75,11 @@
 }
 
 @media (max-width: 1024px) {
-  .products-sidebar {
-    position: static;
+  .products-sidebar.catalog-filters {
     width: 100%;
     max-height: 0;
     overflow: hidden;
-    padding: 0 var(--space-6);
+    padding: 0 var(--space-3);
     opacity: 0;
     transform: translateY(-8px);
     transition:
@@ -88,8 +92,9 @@
   }
 
   .products-sidebar.active {
-    max-height: 1100px;
-    padding: var(--space-6);
+    max-height: none;
+    overflow: visible;
+    padding: var(--space-3);
     opacity: 1;
     transform: translateY(0);
     box-shadow: var(--shadow-lg);

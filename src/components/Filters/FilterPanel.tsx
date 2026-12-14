@@ -161,7 +161,7 @@ function renderSection(
           {section.label && (
             <span className="filter-panel__label">{section.label}</span>
           )}
-          <div className="filter-panel__dropdown-wrapper" style={{ marginTop: '4px' }}>
+          <div className="filter-panel__dropdown-wrapper">
             <Select
               options={section.options}
               values={section.options.filter(opt => opt.value === filters[section.filterKey])}
@@ -169,14 +169,7 @@ function renderSection(
               placeholder={section.placeholder || "Seleccionar..."}
               searchable={section.searchable !== false}
               color="var(--accent-color)"
-              style={{
-                borderRadius: 'var(--radius-md)',
-                borderColor: 'var(--border-color)',
-                backgroundColor: 'var(--input-bg)',
-                color: 'var(--text-primary)',
-                fontFamily: 'var(--font-primary)',
-                padding: 'var(--space-2)'
-              }}
+              className="filter-panel__dropdown"
               dropdownPosition="auto"
               dropdownHandle={false}
               keepSelectedInList={true}
