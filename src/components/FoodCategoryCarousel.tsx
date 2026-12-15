@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { Utensils } from "lucide-react";
+import CatalogCarousel from "./CatalogCarousel";
 import { getProductCategoriesAction, getProductSubcategoriesAction } from "@/app/actions/categories";
 
 import "./FoodCategoryCarousel.css";
@@ -55,23 +56,25 @@ export default function FoodCategoryCarousel() {
   return (
     <section className="food-category-carousel home-section-container">
       <h2 className="section-title"><Link href={href}>Comidas y alimentos</Link></h2>
-      <nav aria-label="Subcategorías de comidas" className="food-category-carousel__track">
-        {subcategories.map((item: { id: string; name: string }) => {
-          const icon = foodIcons[item.name.trim()];
-          return (
-            <Link key={item.id} href={href + "&subcategoryId=" + encodeURIComponent(item.id)}
-              className="food-category-carousel__item">
-              <div className="food-category-carousel__image">
-                {icon ? (
-                  <Image src={`/food-categories/${icon}.webp`} alt="" width={160} height={160} unoptimized />
-                ) : (
-                  <Utensils size={40} aria-hidden="true" />
-                )}
-              </div>
-              <span className="food-category-carousel__label">{item.name}</span>
-            </Link>
-          );
-        })}
+      <nav aria-label="Subcategorías de comidas">
+        <CatalogCarousel label="Comidas y alimentos" trackClassName="food-category-carousel__track">
+          {subcategories.map((item: { id: string; name: string }) => {
+            const icon = foodIcons[item.name.trim()];
+            return (
+              <Link key={item.id} href={href + "&subcategoryId=" + encodeURIComponent(item.id)}
+                className="food-category-carousel__item">
+                <div className="food-category-carousel__image">
+                  {icon ? (
+                    <Image src={`/food-categories/${icon}.webp`} alt="" width={160} height={160} unoptimized />
+                  ) : (
+                    <Utensils size={40} aria-hidden="true" />
+                  )}
+                </div>
+                <span className="food-category-carousel__label">{item.name}</span>
+              </Link>
+            );
+          })}
+        </CatalogCarousel>
       </nav>
     </section>
   );

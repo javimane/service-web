@@ -5,10 +5,7 @@
 }
 
 .food-category-carousel__track {
-  display: flex;
-  gap: var(--space-3);
   max-width: 100%;
-  overflow-x: auto;
   padding-block: var(--space-4);
 }
 

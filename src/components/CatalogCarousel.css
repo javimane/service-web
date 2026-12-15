@@ -1,0 +1,49 @@
+.catalog-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.catalog-carousel__track {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.catalog-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.catalog-carousel__track > * {
+  scroll-snap-align: start;
+}
+
+.catalog-carousel .carousel-control {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  background: var(--bg-card);
+  color: var(--brand-blue);
+  box-shadow: var(--shadow-md);
+  transition: all 0.2s ease;
+}
+
+.catalog-carousel .carousel-control:disabled {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.catalog-carousel .carousel-control:hover {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: var(--white);
+}
+
+.catalog-carousel .carousel-control--left {
+  left: calc(-1 * var(--space-4));
+}
+
+.catalog-carousel .carousel-control--right {
+  right: calc(-1 * var(--space-4));
+}

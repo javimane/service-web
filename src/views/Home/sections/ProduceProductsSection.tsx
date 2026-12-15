@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getProductsAction } from "@/app/actions/products";
 import ProductCard from "@/components/Cards/ProductCard";
+import CatalogCarousel from "@/components/CatalogCarousel";
 import { ROUTES } from "@/routes/paths";
 import "./ProduceProductsSection.css";
 
@@ -74,7 +75,7 @@ export default function ProduceProductsSection({ collection, provinceId }: Props
         </Link>
       </div>
       <Icon className="produce-products__decoration" aria-hidden="true" />
-      <div className="produce-products__rail" role="group" aria-labelledby={titleId} tabIndex={0}>
+      <CatalogCarousel label={title} trackClassName="produce-products__rail">
         {products.map((product) => (
           <ProductCard
             key={product.id}
@@ -85,7 +86,7 @@ export default function ProduceProductsSection({ collection, provinceId }: Props
             }}
           />
         ))}
-      </div>
+      </CatalogCarousel>
     </section>
   );
 }
