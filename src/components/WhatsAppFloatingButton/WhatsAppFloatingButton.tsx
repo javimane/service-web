@@ -1,13 +1,19 @@
 "use client";
 
 import { useAlert } from "@/context/AlertContext";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { userService } from "@/services/userService";
 import "./WhatsAppFloatingButton.css";
 
 export default function WhatsAppFloatingButton() {
+  const pathname = usePathname();
   const { showError } = useAlert();
   const [isLoading, setIsLoading] = useState(false);
+
+  if (pathname === "/manual-del-rider" || pathname === "/manual-del-rider/") {
+    return null;
+  }
 
   const handleClick = async () => {
     try {

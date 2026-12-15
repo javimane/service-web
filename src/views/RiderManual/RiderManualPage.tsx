@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo/BrandLogo";
 import {
   ArrowUpRight,
   Bell,
@@ -171,8 +172,7 @@ export default function RiderManualPage() {
           className="rider-manual__brand"
           aria-label="Ir al inicio de Sercio"
         >
-          <span className="rider-manual__brand-mark">S</span>
-          <span>Sercio</span>
+          <BrandLogo />
         </Link>
         <span className="rider-manual__topbar-label">
           Guía para repartidores

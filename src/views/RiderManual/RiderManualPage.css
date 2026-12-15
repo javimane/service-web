@@ -18,28 +18,8 @@
 .rider-manual__brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--text-primary);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-extrabold);
+  min-width: 0;
   text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.rider-manual__brand:hover {
-  color: var(--brand-blue);
-}
-
-.rider-manual__brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-sm);
-  background: var(--brand-blue);
-  color: var(--white);
-  font-weight: var(--weight-black);
 }
 
 .rider-manual__topbar-label {
