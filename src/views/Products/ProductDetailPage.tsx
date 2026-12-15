@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ShieldCheck,
+  Share2,
   ShieldAlert,
   MapPin,
   MessageCircle,
@@ -103,6 +104,7 @@ export default function ProductDetailPage({
   const { user, isAgeVerified } = useAuth();
   const { showSuccess, showError } = useAlert();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [isSharing, setIsSharing] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const videoFrameRef = useRef<HTMLDivElement | null>(null);
 
@@ -535,6 +537,29 @@ export default function ProductDetailPage({
     addToCartMutation.mutate(Math.min(quantity, availableStock));
   };
 
+  const handleShare = async () => {
+    const url = window.location.href;
+    setIsSharing(true);
+    try {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: productName, url });
+          return;
+        } catch (error) {
+          if (typeof error === "object" && error && "name" in error && error.name === "AbortError") {
+            return;
+          }
+        }
+      }
+      await navigator.clipboard.writeText(url);
+      showSuccess("Enlace del producto copiado al portapapeles.");
+    } catch {
+      showError("No se pudo compartir el producto. Copiá el enlace desde la barra de direcciones.");
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   const handleContact = () => {
     const productUrl = window.location.href;
     const msg = `Hola, qué tal, pregunto por el producto: ${productName} - ${productUrl}`;
@@ -596,13 +621,29 @@ export default function ProductDetailPage({
       <Navbar />
 
       <main className="product-detail-page">
-        <button
-          onClick={() => router.back()}
-          className="product-detail__back-btn"
-        >
-          <ArrowLeft size={18} />
-          Volver
-        </button>
+        <div className="product-detail__toolbar">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="product-detail__back-btn"
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+            Volver
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleShare}
+            disabled={isSharing}
+          >
+            {isSharing ? (
+              <Loader2 size={16} className="btn-spinner" aria-hidden="true" />
+            ) : (
+              <Share2 size={18} aria-hidden="true" />
+            )}
+            {isSharing ? "Compartiendo..." : "Compartir"}
+          </button>
+        </div>
 
         <div className="product-detail__layout">
           {/* Left Column: Image + Details */}

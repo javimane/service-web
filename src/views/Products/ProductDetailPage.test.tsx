@@ -99,6 +99,43 @@ describe("ProductDetailPage - Envío Gratis y Promociones", () => {
     },
   });
 
+  it.each(["nativo", "portapapeles", "cancelado"])(
+    "comparte el producto según el caso %s",
+    async (mode) => {
+      const share = vi.fn().mockResolvedValue(undefined);
+      if (mode === "cancelado") {
+        share.mockRejectedValueOnce(new DOMException("Cancelado", "AbortError"));
+      }
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", {
+        share: mode === "portapapeles" ? undefined : share,
+        clipboard: { writeText },
+      });
+      try {
+        render(
+          <QueryClientProvider client={createQueryClient()}>
+            <ProductDetailPage />
+          </QueryClientProvider>,
+        );
+        fireEvent.click(await screen.findByRole("button", { name: "Compartir" }));
+        await waitFor(() =>
+          expect(screen.getByRole("button", { name: "Compartir" })).toBeEnabled(),
+        );
+        if (mode === "portapapeles") {
+          expect(writeText).toHaveBeenCalledWith(window.location.href);
+        } else {
+          expect(share).toHaveBeenCalledWith({
+            title: "Taladro Inalámbrico",
+            url: window.location.href,
+          });
+          expect(writeText).not.toHaveBeenCalled();
+        }
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
   it("muestra ventas y promedio real de opiniones en la ficha", async () => {
     vi.mocked(getProductDetailAction).mockResolvedValueOnce({
       data: {
