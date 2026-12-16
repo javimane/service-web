@@ -32,7 +32,7 @@ export default function OpportunitiesModalSection() {
   const { openAuth } = useAuthModal();
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (window.matchMedia("(max-width: 768px)").matches) return;
 
     const hasSeenModal = localStorage.getItem(MOBILE_AUTO_OPEN_KEY);
 

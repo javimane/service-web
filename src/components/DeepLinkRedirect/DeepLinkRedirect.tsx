@@ -11,6 +11,7 @@ export default function DeepLinkRedirect() {
   useEffect(() => {
     // Si no estamos en el navegador, salir
     if (typeof window === "undefined" || typeof navigator === "undefined") return;
+    if (window.location.pathname === "/") return;
 
     const userAgent = navigator.userAgent || navigator.vendor;
     

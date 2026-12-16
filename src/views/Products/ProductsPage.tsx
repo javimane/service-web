@@ -642,6 +642,9 @@ export default function ProductsPage() {
             )}
             <button
               className={`products-page__filter-toggle ${showFilters ? "active" : ""}`}
+              type="button"
+              aria-expanded={showFilters}
+              aria-controls="product-filters"
               onClick={() => setShowFilters(!showFilters)}
             >
               <Filter size={18} />
@@ -676,6 +679,7 @@ export default function ProductsPage() {
                   <SlidersHorizontal size={16} />
                   <select
                     value={filters.sortBy}
+                    aria-label="Ordenar productos"
                     onChange={(e) =>
                       handleFilterChange("sortBy", e.target.value)
                     }

@@ -14,7 +14,7 @@ import Navbar from "../../components/Navbar/Navbar";
 import CategoriesSection from "./sections/CategoriesSection";
 import BannerCarousel from "./sections/BannerCarousel";
 import Footer from "../../components/Footer/Footer";
-import MobileAppBanner from "@/components/MobileAppBanner/MobileAppBanner";
+import MobileWelcome from "./MobileWelcome";
 import { ROUTES } from "../../routes/paths";
 import { useAuth } from "../../context/AuthContext";
 import "./HomePage.css";
@@ -122,7 +122,55 @@ const quickLinks = [
   },
 ];
 
+const welcomeKey = "sercio-mobile-welcome-seen";
+
+function rememberWelcome() {
+  try {
+    sessionStorage.setItem(welcomeKey, "1");
+  } catch {
+    // Se puede continuar aunque el navegador bloquee el almacenamiento.
+  }
+}
+
 export default function HomePage() {
+  const [entry, setEntry] = useState<"pending" | "welcome" | "home">("pending");
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 768px)");
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(welcomeKey) === "1";
+    } catch {
+      // La bienvenida sigue disponible en navegación privada.
+    }
+    if (!mobile.matches || seen || window.location.hash) {
+      setEntry("home");
+      return;
+    }
+    setEntry("welcome");
+    const onResize = () => {
+      if (!mobile.matches) setEntry("home");
+    };
+    mobile.addEventListener("change", onResize);
+    return () => mobile.removeEventListener("change", onResize);
+  }, []);
+
+  if (entry === "welcome") {
+    return (
+      <MobileWelcome
+        onExplore={rememberWelcome}
+        onContinue={() => {
+          rememberWelcome();
+          setEntry("home");
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
+  return <HomeContent pending={entry === "pending"} />;
+}
+
+function HomeContent({ pending }: { pending: boolean }) {
   const router = useRouter();
   const [heroQuery, setHeroQuery] = useState("");
   const [userProvince, setUserProvince] = useState("Mendoza");
@@ -167,7 +215,7 @@ export default function HomePage() {
   }, [sessionStatus, provinces]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !sessionStatus) return;
+    if (pending || !sessionStatus) return;
 
     if (sessionStatus.is_professional) return; // Professionals are welcomed in Dashboard
 
@@ -189,7 +237,7 @@ export default function HomePage() {
       setShowWelcomeModal(true);
       localStorage.setItem(`welcome_shown_${sessionStatus.email}`, "true");
     }
-  }, [sessionStatus]);
+  }, [pending, sessionStatus]);
 
   const handleProvinceSelect = (provinceName) => {
     setUserProvince(provinceName);
@@ -214,7 +262,7 @@ export default function HomePage() {
   const userProvinceId = currentProvinceObj?.id;
 
   return (
-    <div className="home-page">
+    <div className="home-page" data-entry-pending={pending || undefined}>
       <Navbar />
 
       <main className="home-page__main">
@@ -349,8 +397,7 @@ export default function HomePage() {
         <JobSlider provinceId={userProvinceId} />
       </main>
 
-      <Footer />
-      <MobileAppBanner />
+      <Footer floatDownloads />
 
       <Modal
         isOpen={showWelcomeModal}

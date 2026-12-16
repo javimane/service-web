@@ -84,7 +84,7 @@ export default function ProductFilters({
   ];
 
   return (
-    <aside className={`products-sidebar catalog-filters ${showFilters ? "active" : ""}`}>
+    <aside id="product-filters" className={`products-sidebar catalog-filters ${showFilters ? "active" : ""}`}>
       <div className="products-sidebar__header">
         <h3>Filtros</h3>
         <button

@@ -25,11 +25,31 @@ vi.mock("@/app/actions/provinces", () => ({
 vi.mock("@/components/Navbar/Navbar", () => ({ default: () => null }));
 vi.mock("@/components/Footer/Footer", () => ({ default: () => null }));
 vi.mock("@/components/SEO/SEO", () => ({ default: () => null }));
-vi.mock("./ProductFilters", () => ({ default: () => null }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
   mocks.getProducts.mockReset();
+});
+
+it("abre los filtros, aplica ofertas y conserva la selección al cerrar", async () => {
+  mocks.getProducts.mockResolvedValue({ data: { data: [], totalPages: 1 } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><ProductsPage /></QueryClientProvider>);
+
+  const toggle = screen.getByRole("button", { name: "Filtros" });
+  const panel = screen.getByRole("complementary");
+  expect(toggle).toHaveAttribute("aria-controls", panel.id);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  expect(panel).toHaveClass("active");
+  fireEvent.click(screen.getByLabelText("Solo ofertas"));
+  await waitFor(() => expect(mocks.getProducts).toHaveBeenCalledWith(
+    expect.objectContaining({ is_offer: true }),
+  ));
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar filtros" }));
+  expect(panel).not.toHaveClass("active");
+  fireEvent.click(toggle);
+  expect(screen.getByLabelText("Solo ofertas")).toBeChecked();
 });
 
 it("carga páginas al bajar y comienza desde la primera al cambiar el orden", async () => {
@@ -65,7 +85,7 @@ it("carga páginas al bajar y comienza desde la primera al cambiar el orden", as
   expect(observers).toHaveLength(1);
   expect(mocks.getProducts.mock.calls.map(([request]) => request.page)).toEqual([1, 2]);
 
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "price-desc" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Ordenar productos" }), { target: { value: "price-desc" } });
   expect(await screen.findByText("Producto price-desc 1")).toBeInTheDocument();
   expect(screen.queryByText("Producto price-asc 2")).not.toBeInTheDocument();
   expect(mocks.getProducts).toHaveBeenLastCalledWith(

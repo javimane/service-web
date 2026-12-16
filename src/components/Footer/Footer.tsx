@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import BrandLogo from "../BrandLogo/BrandLogo";
 import Modal from "../Modal/Modal";
@@ -8,9 +8,27 @@ import { ROUTES } from "../../routes/paths";
 import { userService } from "../../services/userService";
 import "./Footer.css";
 
-export default function Footer() {
+export default function Footer({ floatDownloads = false }: { floatDownloads?: boolean }) {
+  const downloadArea = useRef<HTMLDivElement>(null);
+  const [floating, setFloating] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [mobilePhone, setMobilePhone] = useState<string | null>(null);
+
+  useEffect(() => {
+    const area = downloadArea.current;
+    if (!floatDownloads || !area || !window.IntersectionObserver) return;
+
+    // Keep observing the reserved space even while the links are fixed.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
+        setFloating(entry.boundingClientRect.bottom > bottom);
+      },
+      { rootMargin: "0px 0px -16px 0px", threshold: [0, 1] },
+    );
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [floatDownloads]);
 
   useEffect(() => {
     if (isSupportOpen && !mobilePhone) {
@@ -37,7 +55,10 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="footer__apps">
+        <div
+          ref={downloadArea}
+          className={`footer__apps${floatDownloads && floating ? " footer__apps--floating" : ""}`}
+        >
           <span className="footer__apps-title">Descargá nuestra App</span>
           <div className="footer__apps-buttons">
             <a

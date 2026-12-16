@@ -175,13 +175,104 @@
   .footer__inner {
     flex-direction: column;
     align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--space-6);
+    padding-inline: var(--space-4);
     text-align: center;
   }
 
-  .footer__apps-buttons,
-  .footer__socials-list,
+  .footer__brand,
+  .footer__apps,
+  .footer__socials,
   .footer__links {
+    width: 100%;
+    max-width: calc(var(--space-16) * 6);
+    min-width: 0;
+  }
+
+  .footer__brand-logo,
+  .footer__socials-list {
     justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .footer__copy {
+    text-wrap: balance;
+    line-height: 1.5;
+  }
+
+  .footer__apps-buttons,
+  .footer__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .footer__app-btn,
+  .footer__link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 42px;
+    height: 42px;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .footer__app-btn {
+    padding: 0 var(--space-1);
+    gap: var(--space-2);
+  }
+
+  .footer__app-subtitle {
+    letter-spacing: normal;
+  }
+
+  .footer__apps--floating::after {
+    content: "";
+    height: 42px;
+  }
+
+  .footer__apps--floating .footer__apps-buttons {
+    position: fixed;
+    z-index: 900;
+    inset-inline: var(--space-4);
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    max-width: calc(var(--space-16) * 6);
+    margin-inline: auto;
+  }
+
+  .footer__apps--floating .footer__app-btn {
+    background: var(--slate-900);
+    border-color: var(--slate-700);
+    color: var(--white);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .footer__apps--floating .footer__app-subtitle {
+    color: var(--slate-200);
+  }
+
+  body:has(.footer__apps--floating) .whatsapp-floating-btn {
+    bottom: calc(var(--space-16) + var(--space-3) + env(safe-area-inset-bottom));
+  }
+
+  .footer__links {
+    border-top: 1px solid var(--slate-200);
+    padding-top: var(--space-3);
+    row-gap: 0;
+  }
+
+  .footer__link-btn {
+    border: 1px solid transparent;
+    text-wrap: balance;
+  }
+
+  .footer__link-btn:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding-inline: var(--space-4);
   }
 }
 

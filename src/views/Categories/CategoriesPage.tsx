@@ -51,13 +51,16 @@ export default function CategoriesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialCategory = searchParams?.get("category") || "Todas";
+  const type = searchParams?.get("tipo");
+  const initialAccountType: AccountType =
+    type === "comercio" ? "Comercio" : type === "profesional" ? "Autónomo" : "Todos";
   const [selectedCategory, setSelectedCategory] =
     useState<string>(initialCategory);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("Todas");
   const [selectedCity, setSelectedCity] = useState("Todas");
   const [selectedAccountType, setSelectedAccountType] =
-    useState<AccountType>("Todos");
+    useState<AccountType>(initialAccountType);
   const [urgentOnly, setUrgentOnly] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [matriculatedOnly, setMatriculatedOnly] = useState(false);
@@ -245,7 +248,8 @@ export default function CategoriesPage() {
 
   useEffect(() => {
     setSelectedCategory(searchParams?.get("category") || "Todas");
-  }, [searchParams]);
+    setSelectedAccountType(initialAccountType);
+  }, [searchParams, initialAccountType]);
 
   const selectedCategoryInfo =
     categoryOptions.find((category) => category.label === selectedCategory) ??
