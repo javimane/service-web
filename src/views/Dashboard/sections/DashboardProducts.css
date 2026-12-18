@@ -1,3 +1,18 @@
+.dash-products__catalog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.dash-products__catalog-actions > button {
+  box-sizing: border-box;
+  min-height: 42px;
+  height: 42px;
+  line-height: 1;
+}
+
 /* ===== DASHBOARD PRODUCTS ===== */
 .dash-products {
   display: flex;

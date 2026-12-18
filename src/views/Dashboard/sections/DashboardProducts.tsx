@@ -3,6 +3,7 @@ import ProductExcelImport from "@/components/ProductExcelImport/ProductExcelImpo
 import { getProfessionalMeAction } from "@/app/actions/professionals";
 import FoodListsManager from "@/components/FoodListsManager";
 import ProductBranchStock from "@/components/ProductBranchStock/ProductBranchStock";
+import BranchInventory from "./BranchInventory";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -1538,7 +1539,7 @@ export default function DashboardProducts({
             {isGastronomic && <FoodListsManager />}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div className="dash-products__catalog-actions">
           <button
             type="button"
             className="dash-products__btn-secondary"
@@ -1569,6 +1570,7 @@ export default function DashboardProducts({
             />
             <span>Refrescar</span>
           </button>
+          {professionalId && <BranchInventory professionalId={Number(professionalId)} />}
           {hasAddress && <ProductExcelImport />}
           {hasAddress && isGastronomic && (
             <button

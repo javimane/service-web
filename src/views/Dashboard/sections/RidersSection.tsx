@@ -61,7 +61,8 @@ const EMPTY_FORM: RiderForm = {
   dni: "",
 };
 
-interface OwnVehicleForm {
+import { CargoFields, emptyCargo, cargoPayload } from "./CargoFields";
+type OwnVehicleForm = typeof emptyCargo & {
   vehicle_type: string;
   brand: string;
   model: string;
@@ -71,6 +72,7 @@ interface OwnVehicleForm {
 }
 
 const EMPTY_OWN_VEHICLE: OwnVehicleForm = {
+  ...emptyCargo,
   vehicle_type: "motorcycle",
   brand: "",
   model: "",
@@ -185,6 +187,7 @@ export default function RidersSection() {
 
   const ownVehiclePayload = () => ({
     vehicle_type: ownVehicle.vehicle_type,
+    cargo: cargoPayload(ownVehicle),
     brand: ownVehicle.brand.trim(),
     model: ownVehicle.model.trim(),
     year: ownVehicle.year ? Number(ownVehicle.year) : undefined,
@@ -315,6 +318,11 @@ export default function RidersSection() {
       r.own_vehicle
         ? {
             vehicle_type: r.own_vehicle.vehicle_type,
+            cargo_type: r.own_vehicle.cargo_type?.toString() ?? "",
+            capacity_liters: r.own_vehicle.capacity_liters?.toString() ?? "",
+            cargo_length_cm: r.own_vehicle.cargo_length_cm?.toString() ?? "",
+            cargo_width_cm: r.own_vehicle.cargo_width_cm?.toString() ?? "",
+            cargo_height_cm: r.own_vehicle.cargo_height_cm?.toString() ?? "",
             brand: r.own_vehicle.brand ?? "",
             model: r.own_vehicle.model ?? "",
             year: r.own_vehicle.year?.toString() ?? "",
@@ -1026,6 +1034,7 @@ export default function RidersSection() {
                       onChange={(event) =>
                         setOwnVehicle((value) => ({
                           ...value,
+                          ...emptyCargo,
                           vehicle_type: event.target.value,
                         }))
                       }
@@ -1120,6 +1129,7 @@ export default function RidersSection() {
                       />
                     </div>
                   </div>
+                  <CargoFields<typeof ownVehicle> form={ownVehicle} setForm={setOwnVehicle} />
                   <div className="riders-form__group">
                     <label
                       className="riders-form__label"

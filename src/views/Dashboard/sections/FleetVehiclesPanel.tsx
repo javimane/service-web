@@ -23,7 +23,9 @@ const DOCUMENT_TYPES = [
   ["insurance", "Seguro"],
 ] as const;
 
+import { CargoFields, emptyCargo, cargoPayload } from "./CargoFields";
 const EMPTY_VEHICLE = {
+  ...emptyCargo,
   vehicle_type: "motorcycle",
   brand: "",
   model: "",
@@ -55,6 +57,7 @@ export default function FleetVehiclesPanel() {
     mutationFn: () => {
       const vehicle = {
         vehicle_type: form.vehicle_type,
+        cargo: cargoPayload(form),
         brand: form.brand.trim() || undefined,
         model: form.model.trim() || undefined,
         year: form.year ? Number(form.year) : undefined,
@@ -102,6 +105,11 @@ export default function FleetVehiclesPanel() {
     setEditingVehicleId(vehicle.id);
     setForm({
       vehicle_type: vehicle.vehicle_type,
+      cargo_type: vehicle.cargo_type?.toString() ?? "",
+      capacity_liters: vehicle.capacity_liters?.toString() ?? "",
+      cargo_length_cm: vehicle.cargo_length_cm?.toString() ?? "",
+      cargo_width_cm: vehicle.cargo_width_cm?.toString() ?? "",
+      cargo_height_cm: vehicle.cargo_height_cm?.toString() ?? "",
       brand: vehicle.brand ?? "",
       model: vehicle.model ?? "",
       year: vehicle.year?.toString() ?? "",
@@ -201,6 +209,7 @@ export default function FleetVehiclesPanel() {
             onChange={(event) =>
               setForm((current) => ({
                 ...current,
+                ...emptyCargo,
                 vehicle_type: event.target.value,
               }))
             }
@@ -278,6 +287,8 @@ export default function FleetVehiclesPanel() {
             placeholder="30"
           />
         </label>
+        <CargoFields<typeof form> form={form} setForm={setForm} />
+
         <button data-action-tone="add"
           className="btn-primary"
           type="submit"
@@ -323,6 +334,7 @@ export default function FleetVehiclesPanel() {
                 <span>
                   {vehicle.license_plate || "Sin patente"}
                   {vehicle.year ? ` · ${vehicle.year}` : ""}
+                  {vehicle.capacity_liters ? " · "+vehicle.capacity_liters+" L" : " · Capacidad en litros pendiente"}
                   {vehicle.capacity_kg != null
                     ? ` · ${vehicle.capacity_kg} kg`
                     : ""}

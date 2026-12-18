@@ -541,6 +541,11 @@ export type RiderVehicle = {
   license_plate?: string | null;
   capacity_kg?: number | null;
   capacity_m3?: number | null;
+  cargo_type?: string | null;
+  capacity_liters?: number | null;
+  cargo_length_cm?: number | null;
+  cargo_width_cm?: number | null;
+  cargo_height_cm?: number | null;
   is_active: boolean;
 };
 
