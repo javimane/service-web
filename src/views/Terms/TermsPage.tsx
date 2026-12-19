@@ -398,6 +398,20 @@ export const TERMS_SECTIONS: TermSectionItem[] = [
           atento a las comunicaciones del rider y de la Plataforma para
           coordinar la recepción de la devolución.
         </p>
+        <h3 className="terms-section__subtitle">
+          5.4. Tiempo estimado de entrega a domicilio por delivery
+        </h3>
+        <p>
+          El tiempo que informa la sucursal corresponde a la preparación del
+          pedido y su entrega al repartidor. Para estimar cuándo recibirá el
+          pedido el Comprador, a ese tiempo se le suma el tiempo estimado de
+          traslado desde la sucursal hasta el domicilio de entrega.
+        </p>
+        <p>
+          Por ejemplo, si la sucursal estima 20 minutos para preparar el pedido
+          y entregárselo al repartidor y el trayecto demora 15 minutos, el
+          tiempo total estimado de entrega es de 35 minutos.
+        </p>
       </>
     ),
   },
