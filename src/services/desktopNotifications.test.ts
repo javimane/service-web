@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { desktopNotificationUrl, showDesktopNotification } from "./desktopNotifications";
 
 describe("desktop notifications", () => {
+  it("opens nearby products from push and stored notifications", () => {
+    const data = { type: "NEARBY_PRODUCT_OFFER", source_id: "12345678-1234-1234-1234-123456789012" };
+    expect(desktopNotificationUrl({ data })).toBe(`/productos/${data.source_id}`);
+    expect(desktopNotificationUrl(data)).toBe(`/productos/${data.source_id}`);
+  });
   const originalNotification = window.Notification;
   const notificationSpy = vi.fn();
 

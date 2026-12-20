@@ -8,6 +8,13 @@ import {
 import { ROUTES } from "@/routes/paths";
 
 describe("notificationNavigation", () => {
+  it("abre el producto de una oferta cercana", () => {
+    const type = "NEARBY_PRODUCT_OFFER";
+    const source_id = "12345678-1234-1234-1234-123456789012";
+    expect(getNotificationTargetUrl({ type, source_id })).toBe(`/productos/${source_id}`);
+    expect(getNotificationTargetUrl({ type })).toBe("/productos");
+    expect(getNotificationMeta(type).category).toBe("promotions");
+  });
   it("reconoce el enlace firmado de un reporte y oculta la URL en el texto", () => {
     const report = {
       type: "report_ready",

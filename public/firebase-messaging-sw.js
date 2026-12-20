@@ -29,6 +29,10 @@ self.addEventListener("push", function (event) {
         : "/panel?view=notifications";
     }
 
+    if (type === "NEARBY_PRODUCT_OFFER") {
+      return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sourceId)
+        ? "/productos/" + sourceId : "/productos";
+    }
     if (data.url) return data.url;
 
     switch (type) {

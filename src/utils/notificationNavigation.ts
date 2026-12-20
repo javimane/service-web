@@ -66,6 +66,9 @@ export function getNotificationMeta(rawType?: string): NotificationMeta {
   const type = String(rawType || "").trim().toUpperCase();
 
   switch (type) {
+    case "NEARBY_PRODUCT_OFFER":
+      return { icon: Ticket, color: "orange", category: "promotions" };
+
     // ── Vendedor / Ventas ──
     case "PRODUCT_SALE":
     case "SERVICE_SALE":
@@ -179,6 +182,11 @@ export function getNotificationTargetUrl(
 ): string {
   const type = String(notif.type || "").trim().toUpperCase();
   const sourceId = notif.source_id ? String(notif.source_id).trim() : "";
+  if (type === "NEARBY_PRODUCT_OFFER") {
+    return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sourceId)
+      ? `${ROUTES.products}/${sourceId}`
+      : ROUTES.products;
+  }
   const senderId = notif.sender_id ? String(notif.sender_id).trim() : "";
   const isProfessional = Boolean(options?.isProfessional);
   const legacyOrderId = String(notif.title || "").match(

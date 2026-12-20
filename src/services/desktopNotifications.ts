@@ -4,6 +4,7 @@ import { getFirebaseMessagingToken } from "./firebaseMessaging";
 export type DesktopNotificationStatus = "enabled" | "browser-only" | "blocked" | "unsupported";
 
 type IncomingNotification = {
+  source_id?: string | null;
   id?: string | number;
   type?: string;
   title?: string;
@@ -18,6 +19,11 @@ const recentNotifications = new Map<string, number>();
 
 export function desktopNotificationUrl(payload: IncomingNotification): string {
   const type = String(payload.type ?? payload.data?.type ?? "").toUpperCase();
+  if (type === "NEARBY_PRODUCT_OFFER") {
+    const id = payload.source_id ?? payload.data?.source_id ?? payload.data?.sourceId ?? "";
+    return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)
+      ? `/productos/${id}` : "/productos";
+  }
   const title = payload.title ?? payload.notification?.title ?? payload.data?.title ?? "";
   const legacyOrderId = title.match(
     /\bPedido #([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i,
