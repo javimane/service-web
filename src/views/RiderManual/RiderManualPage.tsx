@@ -27,7 +27,9 @@ const steps = [
       "Abrí el mapa, buscá los comercios cercanos a tu ubicación y revisá si tienen productos publicados.",
       "Si no hay comercios cerca o ninguno tiene productos publicados, no te conectes.",
       "Si al menos uno tiene productos publicados, activá el estado “Disponible” en la pantalla de inicio.",
-      "Cuando haya comercios enviando pedidos en tu zona, la app te alertará con sonido y vibración.",
+      "Para cada pedido, Sercio busca repartidores conectados y disponibles a un máximo de 5 km del comercio donde se retira la compra.",
+      "El sistema evalúa el peso total y las dimensiones del pedido para determinar qué vehículos pueden transportarlo. Solo te ofrece el viaje si el vehículo con el que estás conectado es apto para esa carga.",
+      "Cuando recibas una oferta de viaje, la app te avisará con sonido y vibración.",
     ],
   },
   {
