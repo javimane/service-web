@@ -38,7 +38,6 @@ export const plans: Plan[] = [
       { text: "Mensajes directos con clientes" },
       { text: "Métricas de tráfico en tu perfil" },
       { text: "Tienda de productos" },
-      { text: "Gestión de citas y agenda" },
       { text: "Vista de trabajos solicitados" },
     ],
   },

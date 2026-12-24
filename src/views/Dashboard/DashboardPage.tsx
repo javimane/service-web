@@ -38,7 +38,6 @@ import ProductVariantsSection from "./sections/ProductVariantsSection";
 import NotificationsPage from "./sections/NotificationsPage";
 import DashboardProducts from "./sections/DashboardProducts";
 import SubscriptionSection from "./sections/SubscriptionSection";
-import CalendarSection from "./sections/CalendarSection";
 import BankPromotionsPage from "./sections/BankPromotionsPage";
 import ProfessionalProfileSection from "./sections/ProfessionalProfileSection";
 import ReelsSection from "./sections/ReelsSection";
@@ -196,8 +195,6 @@ export default function DashboardPage() {
     router.push(`${ROUTES.dashboard}?view=services`);
   const handleShowSubscription = () =>
     router.push(`${ROUTES.dashboard}?view=subscription`);
-  const handleShowCalendar = () =>
-    router.push(`${ROUTES.dashboard}?view=calendar`);
   const handleShowBankPromos = () =>
     router.push(`${ROUTES.dashboard}?view=bank-promotions`);
   const handleShowProfile = () =>
@@ -481,7 +478,6 @@ export default function DashboardPage() {
             onProductsClick={handleShowProducts}
             onServicesClick={handleShowServices}
             onSubscriptionClick={handleShowSubscription}
-            onCalendarClick={handleShowCalendar}
             onBankPromosClick={handleShowBankPromosBlocked}
             onProfileClick={handleShowProfile}
             onReelsClick={handleShowReelsBlocked}
@@ -580,8 +576,6 @@ export default function DashboardPage() {
               <ProposalCreator onBack={handleGoBack} />
             ) : view === "proposals-view" ? (
               <ProposalsView />
-            ) : view === "calendar" ? (
-              <CalendarSection />
             ) : view === "subscription" ? (
               <SubscriptionSection />
             ) : view === "products-create" ? (
@@ -1080,23 +1074,6 @@ export default function DashboardPage() {
                 <span>
                   <strong>Promociones:</strong> Crear ofertas ilimitadas para
                   destacar tus servicios y productos.
-                </span>
-              </li>
-              <li
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "var(--space-3)",
-                }}
-              >
-                <span
-                  style={{ color: "var(--success-color)", marginTop: "2px" }}
-                >
-                  ✅
-                </span>
-                <span>
-                  <strong>Agenda:</strong> Sincronizar tu Google Calendar para
-                  gestionar tus citas automáticamente.
                 </span>
               </li>
               <li

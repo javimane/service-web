@@ -154,40 +154,6 @@ export const authService = {
   },
 
   /**
-   * @route POST /api/auth/google-calendar/tokens
-   * @auth Bearer
-   * @param {Object} tokens - Google calendar tokens to link
-   */
-  linkGoogleCalendarTokens: (tokens: {
-    google_access_token: string;
-    google_refresh_token?: string;
-    google_expires_at?: number;
-    google_scope?: string;
-  }) =>
-    apiClient(API_ENDPOINTS.auth.googleCalendarTokens, {
-      method: "POST",
-      body: JSON.stringify({
-        access_token: tokens.google_access_token,
-        refresh_token: tokens.google_refresh_token,
-        expires_at: tokens.google_expires_at?.toString(),
-        scope: tokens.google_scope,
-      }),
-    }),
-
-  /**
-   * @route GET /api/auth/google-calendar/link
-   * @auth Bearer
-   * @param {string} redirectTo
-   */
-  getGoogleCalendarLinkUrl: (redirectTo: string) =>
-    apiClient<{ url: string }>(
-      `${API_ENDPOINTS.auth.googleCalendarLink}?redirectTo=${encodeURIComponent(redirectTo)}`,
-      {
-        method: "GET",
-      },
-    ),
-
-  /**
    * @route GET /api/auth/session
    * @auth Cookie
    * @returns {Promise<any>} Supabase auth response

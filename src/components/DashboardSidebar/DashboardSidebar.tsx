@@ -18,7 +18,6 @@ import {
   PanelLeftOpen,
   Package,
   CreditCard,
-  CalendarDays,
   Landmark,
   Home,
   UserRound,
@@ -67,7 +66,6 @@ type DashboardSidebarProps = {
   onProductsClick?: () => void;
   onServicesClick?: () => void;
   onSubscriptionClick?: () => void;
-  onCalendarClick?: () => void;
   onBankPromosClick?: () => void;
   onProfileClick?: () => void;
   onReelsClick?: () => void;
@@ -93,7 +91,6 @@ export default function DashboardSidebar({
   onProductsClick,
   onServicesClick,
   onSubscriptionClick,
-  onCalendarClick,
   onBankPromosClick,
   onProfileClick,
   onReelsClick,
@@ -436,12 +433,6 @@ export default function DashboardSidebar({
       label: "PUBLICACIONES",
       icon: ImageIcon,
       onClick: () => goToDashboardView("publications"),
-    },
-    {
-      key: "calendar",
-      label: "CALENDARIO",
-      icon: CalendarDays,
-      onClick: onCalendarClick ?? (() => goToDashboardView("calendar")),
     },
     {
       key: "reels",

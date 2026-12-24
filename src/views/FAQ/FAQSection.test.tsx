@@ -13,7 +13,7 @@ describe("FAQSection", () => {
     ).toBeInTheDocument();
   });
 
-  it("renderiza las 18 categorías de preguntas frecuentes", () => {
+  it("renderiza las categorías de preguntas frecuentes", () => {
     render(<FAQSection />);
 
     const categories = [
@@ -33,7 +33,6 @@ describe("FAQSection", () => {
       "Configuración General",
       "Promociones y Descuentos",
       "Chat y Mensajes",
-      "Calendario y Turnos",
       "Historias, Multimedia y Trabajos",
     ];
 

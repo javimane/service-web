@@ -148,8 +148,8 @@ describe("Navbar - Menú de usuario", () => {
       dropdownScope.getByRole("link", { name: /reportar error/i }),
     ).toBeInTheDocument();
     expect(
-      dropdownScope.getByRole("link", { name: /preguntas frecuentes/i }),
-    ).toBeInTheDocument();
+      dropdownScope.getByRole("link", { name: /ayuda/i }),
+    ).toHaveAttribute("href", expect.stringContaining("view=faq"));
     expect(
       dropdownScope.getByRole("link", { name: /suscripción/i }),
     ).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe("Navbar - Menú de usuario", () => {
     expect(
       dropdownScope.getByRole("link", { name: /publicaciones/i }),
     ).toBeInTheDocument();
-    expect(dropdownScope.getByRole("link", { name: /agenda/i })).toBeInTheDocument();
+    expect(dropdownScope.queryByRole("link", { name: /agenda|calendario/i })).not.toBeInTheDocument();
     expect(
       dropdownScope.getByRole("link", { name: /historias/i }),
     ).toBeInTheDocument();

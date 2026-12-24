@@ -356,15 +356,6 @@ export const trainingGroups: { title: string; guides: Guide[] }[] = [
         ],
       },
       {
-        id: "calendario",
-        title: "Calendario",
-        purpose: "Organizá tu agenda desde el panel.",
-        steps: [
-          "Consultá tus eventos en el calendario.",
-          "Si querés usar Google Calendar y la integración está disponible, conectá tu cuenta y autorizá los permisos que se indiquen.",
-        ],
-      },
-      {
         id: "historias",
         title: "Historias",
         purpose: "Mostrá tus trabajos, productos o novedades en video.",

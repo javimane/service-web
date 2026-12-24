@@ -18,7 +18,6 @@ import {
   Settings,
   Ticket,
   MessageSquare,
-  CalendarDays,
   Clapperboard,
 } from "lucide-react";
 import "./FAQPage.css";
@@ -321,16 +320,6 @@ const faqData = [
       {
         q: "¿Con quién puedo comunicarme a través del chat?",
         a: "El chat permite que los usuarios compradores se comuniquen con profesionales o comercios. Asimismo, los profesionales y comercios pueden interactuar entre sí. Ten en cuenta que no está permitido el chat entre usuarios compradores.",
-      },
-    ],
-  },
-  {
-    category: "Calendario y Turnos",
-    icon: CalendarDays,
-    questions: [
-      {
-        q: "¿Cómo funciona el calendario?",
-        a: "La sección de calendario te permite gestionar de forma visual y rápida tus horarios de atención, organizar turnos y mantener tus citas bajo control.",
       },
     ],
   },

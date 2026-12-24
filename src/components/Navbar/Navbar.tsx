@@ -39,7 +39,6 @@ import {
   X,
   UploadCloud,
   Heart,
-  CalendarDays,
   Clapperboard,
   ClipboardList,
   UserRound,
@@ -441,11 +440,6 @@ export default function Navbar() {
       label: "Publicaciones",
       icon: UploadCloud,
       path: `${ROUTES.dashboard}?view=publications`,
-    },
-    {
-      label: "Agenda",
-      icon: CalendarDays,
-      path: `${ROUTES.dashboard}?view=calendar`,
     },
     {
       label: "Historias",

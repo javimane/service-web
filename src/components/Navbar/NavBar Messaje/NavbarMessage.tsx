@@ -23,7 +23,6 @@ import {
   UserRound,
   ClipboardList,
   Briefcase,
-  CalendarDays,
   Clapperboard,
   Users,
   CreditCard,
@@ -86,11 +85,6 @@ export default function NavbarMessage() {
       label: "Servicios",
       icon: Briefcase,
       path: `${ROUTES.dashboard}?view=services`,
-    },
-    {
-      label: "Agenda",
-      icon: CalendarDays,
-      path: `${ROUTES.dashboard}?view=calendar`,
     },
     {
       label: "Historias",
