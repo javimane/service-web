@@ -53,6 +53,7 @@ type SessionStatus = {
   first_name?: string | null;
   last_name?: string | null;
   requires_personal_name?: boolean;
+  jobs_only?: boolean;
   role_id?: number;
   is_age_verified?: boolean;
   subscription?: {
@@ -585,6 +586,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     >
       {user && (sessionStatus?.is_blocked || sessionStatus?.is_paused || sessionStatus?.sell_verification_required) &&
         <AccountAccessNotice blocked={sessionStatus?.is_blocked === true}
+          jobsOnly={sessionStatus?.jobs_only}
           verificationRequired={!sessionStatus?.is_blocked && !sessionStatus?.is_paused && sessionStatus?.sell_verification_required === true}
           identityVerified={sessionStatus?.identity_verified === true}
 

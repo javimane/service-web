@@ -55,7 +55,7 @@ export function EmailConfirmationForm({ registrationEmail, params, inModal, onCl
     if (!status) throw new Error("Tu correo se confirmó, pero no pudimos cargar tu sesión. Ingresá para continuar.");
     finished.current = true;
     localStorage.setItem("was_logged_in", "true");
-    if (status.is_professional) {
+    if (status.is_professional && !status.jobs_only) {
       setShowPlans(true);
     } else {
       onClose?.();

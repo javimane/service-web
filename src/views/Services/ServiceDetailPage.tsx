@@ -1,4 +1,5 @@
 "use client";
+import { ServicePhoto, PreviousPrice } from "@/components/Cards/ServiceMedia";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -84,7 +85,7 @@ export default function ServiceDetailPage({
   const professionalName =
     company?.name || profile?.display_name || "Profesional";
   const professionalId = service?.professional_id || professional?.id || "";
-  const basePrice = Number(svc?.price ?? svc?.base_price ?? 0);
+  const basePrice = Number(svc?.offer_price ?? svc?.base_price ?? svc?.price ?? 0);
 
   const categoryId =
     service?.category_id ||
@@ -397,6 +398,7 @@ export default function ServiceDetailPage({
             </div>
 
             <div className="service-detail__body">
+              <ServicePhoto service={svc} large />
               <h1 className="service-detail__title-large">{service.name}</h1>
 
               <div className="service-detail__section">
@@ -408,7 +410,7 @@ export default function ServiceDetailPage({
 
               <div className="service-detail__section">
                 <h2 className="service-detail__section-title">Precio</h2>
-                <p className="service-detail__price-large">${price}</p>
+                <p className="service-detail__price-large"><PreviousPrice service={svc} />${price}</p>
 
                 {basePrice > 1 && (
                   <div className="service-detail__installments-box">

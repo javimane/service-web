@@ -72,3 +72,7 @@
   text-decoration: none;
   transition: all 0.2s ease;
 }
+
+.profile-branches__open, .profile-branches__closed { display: block; font-weight: 600; margin: 4px 0; }
+.profile-branches__open { color: var(--success-color, #168244); }
+.profile-branches__closed { color: var(--text-secondary); }

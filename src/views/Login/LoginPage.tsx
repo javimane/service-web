@@ -89,6 +89,12 @@ export default function LoginPage({
       if (isGoogleSignup) {
         localStorage.setItem("show_setup_on_login", "true");
       }
+      if (sessionStatus?.jobs_only) {
+        if (isModal) onClose?.();
+        router.replace(sessionStatus.subscription?.status === "active" && !sessionStatus.requires_personal_name
+          ? ROUTES.dashboard + "?view=jobs" : ROUTES.accountSetup);
+        return;
+      }
       if (!isGoogleSignup && sessionStatus.requires_personal_name) {
         if (isModal) onClose?.();
         router.push(ROUTES.accountSetup);
@@ -358,6 +364,12 @@ export default function LoginPage({
       if (checkoutReturnTo) {
         if (isModal) onClose?.();
         router.replace(checkoutReturnTo);
+        return;
+      }
+      if (st?.jobs_only) {
+        if (isModal) onClose?.();
+        router.replace(st.subscription?.status === "active" && !st.requires_personal_name
+          ? ROUTES.dashboard + "?view=jobs" : ROUTES.accountSetup);
         return;
       }
       if (st?.requires_personal_name) {

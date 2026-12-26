@@ -184,6 +184,7 @@ export default function ProductCreator({
   const [maxInstallments, setMaxInstallments] = useState(
     normalizeMaxInstallments(productToEdit?.max_installments),
   );
+  const [pickupOnly, setPickupOnly] = useState(Boolean(productToEdit?.pickup_only));
   const [freeShipping, setFreeShipping] = useState(
     Boolean(productToEdit?.free_shipping),
   );
@@ -387,6 +388,7 @@ export default function ProductCreator({
                     product_condition: merchantListing.product_condition,
                     installments_enabled: merchantListing.installments_enabled,
                     max_installments: merchantListing.max_installments,
+                    pickup_only: merchantListing.pickup_only,
                     free_shipping: merchantListing.free_shipping,
                   }
                 : {}),
@@ -467,6 +469,7 @@ export default function ProductCreator({
       setMaxInstallments(
         normalizeMaxInstallments(fullProduct.max_installments),
       );
+      setPickupOnly(Boolean(fullProduct.pickup_only));
       if (fullProduct.free_shipping !== undefined) {
         setFreeShipping(Boolean(fullProduct.free_shipping));
       }
@@ -676,7 +679,8 @@ export default function ProductCreator({
         wholesale_price: eanWholesale
           ? Number(eanWholesalePrice) || 0
           : undefined,
-        free_shipping: freeShipping,
+        pickup_only: pickupOnly,
+        free_shipping: !pickupOnly && freeShipping,
         warranty: eanWarranty,
       });
     } catch (error: any) {
@@ -909,7 +913,8 @@ export default function ProductCreator({
           !isFoodCategory && installmentsEnabled
             ? normalizeMaxInstallments(maxInstallments)
             : 1,
-        free_shipping: freeShipping,
+        pickup_only: pickupOnly,
+        free_shipping: !pickupOnly && freeShipping,
         warranty:
           preparedFood ? 0 : variantParent && inheritWarranty
             ? variantParent.warranty != null
@@ -991,6 +996,7 @@ export default function ProductCreator({
             wholesale_unit: payload.wholesale_unit,
             installments_enabled: payload.installments_enabled,
             max_installments: payload.max_installments,
+            pickup_only: payload.pickup_only,
             free_shipping: payload.free_shipping,
             warranty: payload.warranty,
           },
@@ -1385,7 +1391,13 @@ export default function ProductCreator({
                     <label className="product-creator__wholesale-row">
                       <input
                         type="checkbox"
-                        checked={freeShipping}
+                        checked={pickupOnly}
+                        onChange={event => setPickupOnly(event.target.checked)}
+                      />
+                      <span>Solo retiro en tienda</span>
+                    </label>
+                    <label className="product-creator__wholesale-row">
+                      <input type="checkbox" disabled={pickupOnly} checked={!pickupOnly && freeShipping}
                         onChange={(event) =>
                           setFreeShipping(event.target.checked)
                         }
@@ -2141,7 +2153,13 @@ export default function ProductCreator({
                   <label className="product-creator__wholesale-row">
                     <input
                       type="checkbox"
-                      checked={freeShipping}
+                      checked={pickupOnly}
+                        onChange={event => setPickupOnly(event.target.checked)}
+                      />
+                      <span>Solo retiro en tienda</span>
+                    </label>
+                    <label className="product-creator__wholesale-row">
+                      <input type="checkbox" disabled={pickupOnly} checked={!pickupOnly && freeShipping}
                       onChange={(e) => setFreeShipping(e.target.checked)}
                     />
                     <span>Ofrecer envío gratis en este producto</span>

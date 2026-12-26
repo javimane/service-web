@@ -157,6 +157,7 @@ export type OrderSummary = {
     phone_number?: string;
   } | null;
   professional_product?: {
+    pickup_only?: boolean;
     product?: {
       id: string;
       name: string;
@@ -685,6 +686,7 @@ export type ShippingPolicy = {
 export type FoodList = { id: string; name: string; options: FoodGroup["options"] };
 export type FoodGroup = { list_id?: string; link_id?: string; name: string; min: number; max: number; options: { id: string; name: string; price: number; enabled: boolean }[] };
 export type CartItem = {
+  professional_id?: number | null;
   food_option_ids?: string[];
   food_options_unavailable?: boolean;
   food_options?: { id: string; name: string; price: number; group: string }[];
@@ -696,6 +698,7 @@ export type CartItem = {
   subtotal: number;
   unit_price?: number;
   professional_product?: {
+    pickup_only?: boolean;
     stock?: number | null;
     installments_enabled?: boolean;
     max_installments?: number;
@@ -729,6 +732,7 @@ export type CartItem = {
     } | null;
   } | null;
   service?: {
+    image_url?: string | null;
     description?: string | null;
     id: string;
     name: string;
@@ -746,6 +750,7 @@ export type CartItem = {
 };
 
 export type Cart = {
+  has_multiple_merchants?: boolean;
   id: string | null;
   professional_id: number | null;
   items: CartItem[];

@@ -19,6 +19,13 @@ describe("filtro de precios de servicios", () => {
     expect(onFilterChange).toHaveBeenCalledWith({ priceRange: "150000-250000" });
   });
 
+  it("usa el precio de oferta para ubicar el servicio en el rango", () => {
+    const service = { base_price: 80000, offer_price: 45000 };
+    const filters = { search: "", category: "All", province: "All", city: "All" };
+    expect(filterServices([service], { ...filters, priceRange: "0-50000" })).toEqual([service]);
+    expect(filterServices([service], { ...filters, priceRange: "50000-150000" })).toEqual([]);
+  });
+
   it("cubre los límites sin solapamientos ni servicios sin precio", () => {
     const services = [0, 50000, 50000.01, 150000, 150000.01, 250000, 250000.01]
       .map((base_price) => ({ base_price }));

@@ -13,6 +13,7 @@ import "./AccountAccessNotice.css";
 type AccountAccessNoticeProps = {
   blocked: boolean;
   verificationRequired?: boolean;
+  jobsOnly?: boolean;
   identityVerified?: boolean;
   cbuVerified?: boolean;
   reason?: string | null;
@@ -23,6 +24,7 @@ type AccountAccessNoticeProps = {
 export function AccountAccessNotice({
   blocked,
   verificationRequired = false,
+  jobsOnly = false,
   identityVerified,
   cbuVerified,
   reason,
@@ -74,7 +76,7 @@ export function AccountAccessNotice({
     : "Revisar datos personales";
 
   if (verificationRequired && !blocked) {
-    if (configuringAccount) return null;
+    if (configuringAccount || (jobsOnly && !verificationRequested)) return null;
     const actions = (
       <>
         <a className="btn-secondary" href={verificationHref} onClick={() => setVerificationDismissed(true)}>

@@ -26,10 +26,7 @@ export const plans: Plan[] = [
     name: "Gratuito",
     price: 0,
     period: "mes",
-    description:
-      "Crea tu perfil profesional y comienza a ofrecer tus servicios en la plataforma sin costo alguno. Ideal para probar la plataforma.",
-    notice:
-      "Este plan tiene una duración de 4 meses desde su activación. Al finalizar ese período, la cuenta se cancelará y deberás elegir un plan pago para continuar.",
+    description: "Gratis para siempre. Publicá tus productos, servicios y ofertas de empleo sin pagar un abono.",
     features: [
       { text: "Perfil profesional básico" },
       { text: "Posicionamiento en la web" },
@@ -39,6 +36,7 @@ export const plans: Plan[] = [
       { text: "Métricas de tráfico en tu perfil" },
       { text: "Tienda de productos" },
       { text: "Vista de trabajos solicitados" },
+      { text: "Publicación de empleos sin límite", highlighted: true },
     ],
   },
   {
@@ -50,6 +48,7 @@ export const plans: Plan[] = [
     legend: "Suscripción autorrenovable",
     features: [
       { text: "Todo lo del plan Gratuito" },
+      { text: "Mejor posicionamiento y mayor visibilidad para tu perfil, productos, servicios y empleos.", highlighted: true },
       { text: "Videos de tu trabajo sin límite", highlighted: true },
       { text: "Publicación de historias sin límite", highlighted: true },
       {
@@ -60,7 +59,6 @@ export const plans: Plan[] = [
         text: "Creación y envío de presupuestos sin límite",
         highlighted: true,
       },
-      { text: "Creación de Empleos sin límite", highlighted: true },
       { text: "Creación de Publicaciones sin límite", highlighted: true },
     ],
   },
@@ -79,7 +77,7 @@ export const plans: Plan[] = [
         highlighted: true,
       },
       {
-        text: "Mejor posicionamiento en búsquedas de la plataforma",
+        text: "Máxima prioridad en los listados por plan para dar más visibilidad a tu perfil, productos, servicios y empleos.",
         highlighted: true,
       },
     ],
@@ -93,7 +91,7 @@ export function mergePlansWithSubscriptionPrices(
 ): Plan[] {
   return currentPlans.map((plan) => {
     if (plan.id === "free" || plan.id === "gratuito") {
-      return { ...plan, price: subscriptionPrices[0]?.amount ?? plan.price };
+      return { ...plan, price: 0 };
     }
 
     if (plan.id === "profesional-basico") {

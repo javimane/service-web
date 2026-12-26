@@ -156,7 +156,7 @@ export default function ServicePaymentModal({
       service?.professional?.profile?.avatar_url ?? service?.Professional?.Profile?.avatar_url;
 
   // Price calculations
-  const unitPrice = Number(service.price ?? service.base_price ?? 0);
+  const unitPrice = Number(service.offer_price ?? service.base_price ?? service.price ?? 0);
   const baseTotal = unitPrice * quantity;
 
   // Installments configuration

@@ -1,3 +1,4 @@
+import { ServicePhoto, PreviousPrice } from "@/components/Cards/ServiceMedia";
 import { MapPin, Star, ArrowRight, CheckCircle, Share2 } from "lucide-react";
 import "./ServiceCard.css";
 
@@ -14,7 +15,7 @@ export default function ServiceCard({ service, viewMode = "grid", onClick }) {
     profile?.avatar_url ||
     profile?.portfolio_image_url ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(professionalName)}&background=random`;
-  const price = service.base_price ?? service.price ?? 0;
+  const price = service.offer_price ?? service.base_price ?? service.price ?? 0;
   const categoryName =
     service.CategoryService?.name || service.category?.name || "General";
   const rating = professional?.rating_avg || 0;
@@ -82,6 +83,7 @@ export default function ServiceCard({ service, viewMode = "grid", onClick }) {
 
       {/* Title */}
       <div className="card-main">
+        <ServicePhoto service={service} />
         <h3 className="card-title">{serviceName}</h3>
 
         {/* Author & Rating */}
@@ -115,6 +117,7 @@ export default function ServiceCard({ service, viewMode = "grid", onClick }) {
             <span className="price-value">Consultar</span>
           ) : (
             <>
+              <PreviousPrice service={service} />
               <span className="price-currency">$</span>
               <span className="price-value">
                 {Number(price).toLocaleString("es-AR")}

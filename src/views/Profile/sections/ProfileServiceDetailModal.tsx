@@ -1,4 +1,5 @@
 "use client";
+import { ServicePhoto, PreviousPrice } from "@/components/Cards/ServiceMedia";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import Modal from "../../../components/Modal/Modal";
@@ -22,10 +23,10 @@ export default function ProfileServiceDetailModal({
 
   if (!service) return null;
 
-  const isConsult = !service.base_price || Number(service.base_price) <= 1;
+  const isConsult = !(service.offer_price ?? service.base_price) || Number((service.offer_price ?? service.base_price)) <= 1;
   const price = isConsult
     ? "Consultar"
-    : `$${Number(service.base_price).toLocaleString("es-AR")}`;
+    : `$${Number((service.offer_price ?? service.base_price)).toLocaleString("es-AR")}`;
 
   const handleContact = () => {
     onClose();
@@ -44,6 +45,7 @@ export default function ProfileServiceDetailModal({
     >
       <div className="service-detail-modal">
         <div className="service-detail-modal__body">
+          <ServicePhoto service={service} large />
           <h2 className="service-detail-modal__title-large">{service.name}</h2>
 
           <div className="service-detail-modal__section">
@@ -54,7 +56,7 @@ export default function ProfileServiceDetailModal({
 
           <div className="service-detail-modal__section">
             <p className="service-detail-modal__price-large">
-              <span>Precio:</span> {price}
+              <span>Precio:</span> <PreviousPrice service={service} />{price}
             </p>
           </div>
         </div>

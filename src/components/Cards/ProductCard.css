@@ -204,3 +204,6 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
+
+.nearby-product-card__alternative { display: grid; gap: 3px; border-top: 1px solid var(--border-color); margin-top: 8px; padding-top: 8px; }
+.nearby-product-card__alternative del { color: var(--text-secondary); }

@@ -33,6 +33,7 @@ export default function StoresSection({
   } = useCarouselDrag(sliderRef, ".specialist-card");
 
   const { data: stores = [], isLoading } = useQuery({
+    refetchInterval: 60000,
     queryKey: ["featured-stores", userProvinceId],
     queryFn: async () => {
       const result = await getProfessionalsAction({

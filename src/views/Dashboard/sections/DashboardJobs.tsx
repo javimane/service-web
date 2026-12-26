@@ -12,7 +12,6 @@ import {
   Job,
 } from "@/app/actions/jobs";
 import { getProvincesAction } from "@/app/actions/provinces";
-import { useAuth } from "@/context/AuthContext";
 import {
   Loader2,
   Plus,
@@ -20,7 +19,6 @@ import {
   Trash2,
   MapPin,
   Briefcase,
-  Lock,
   Share2,
 } from "lucide-react";
 import { getAccessToken } from "@/utils/auth";
@@ -31,7 +29,7 @@ interface DashboardJobsProps {
 }
 
 export default function DashboardJobs({ professionalId }: DashboardJobsProps) {
-  const { showAlert, showWarning, showSuccess } = useAlert();
+  const { showAlert, showSuccess } = useAlert();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
   const [isFetchingDetails, setIsFetchingDetails] = useState<string | null>(
@@ -57,14 +55,6 @@ export default function DashboardJobs({ professionalId }: DashboardJobsProps) {
       return res?.data || [];
     },
   });
-
-  const { subscriptionPlan } = useAuth();
-  const canCreate = [
-    "basico",
-    "premium",
-    "profesional-basico",
-    "profesional-premium",
-  ].includes(subscriptionPlan?.toLowerCase() || "");
 
   const queryClient = useQueryClient();
 
@@ -237,47 +227,12 @@ export default function DashboardJobs({ professionalId }: DashboardJobsProps) {
         <button
           className="btn-primary"
           onClick={() => {
-            if (!canCreate) {
-              showWarning("Debes tener un plan Básico o Premium para crear empleos.");
-              return;
-            }
             openForm();
           }}
         >
-          {canCreate ? <Plus size={18} /> : <Lock size={18} />} Crear Empleo
+          <Plus size={18} /> Crear Empleo
         </button>
       </div>
-
-      {!canCreate && !isFormOpen && jobs.length === 0 && (
-        <div
-          className="dashboard-jobs__upgrade-notice"
-          style={{
-            background: "var(--surface-soft)",
-            padding: "var(--space-4)",
-            borderRadius: "var(--radius-md)",
-            border: "1px solid var(--border-color)",
-            textAlign: "center",
-            marginBottom: "var(--space-4)",
-          }}
-        >
-          <Lock
-            size={32}
-            style={{
-              color: "var(--text-secondary)",
-              margin: "0 auto var(--space-2)",
-            }}
-          />
-          <p
-            style={{
-              color: "var(--text-secondary)",
-              fontWeight: "var(--weight-medium)",
-            }}
-          >
-            La creación de empleos es una funcionalidad exclusiva para planes
-            Básico y Premium.
-          </p>
-        </div>
-      )}
 
       {isFormOpen && (
         <div className="dashboard-jobs__form-card">

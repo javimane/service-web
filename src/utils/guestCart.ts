@@ -17,6 +17,22 @@ const priceItem = (item: CartItem): CartItem => item.product
   ? { ...item, subtotal: calculateProductPricing(item.product, item.quantity).subtotal }
   : item;
 
+function summarize(cart: Cart): Cart {
+  const items = cart.items.map(item => priceItem({
+    ...item,
+    professional_id: item.professional_id ?? cart.professional_id,
+  }));
+  const sellers = new Set(items.map(item => item.professional_id).filter(Boolean));
+  return {
+    ...cart,
+    id: null,
+    items,
+    professional_id: sellers.size === 1 ? [...sellers][0] ?? null : null,
+    has_multiple_merchants: sellers.size > 1,
+    total: calculateTotal(items),
+  };
+}
+
 export function getGuestCart(): Cart {
   if (typeof window === "undefined") return emptyGuestCart();
 
@@ -27,19 +43,14 @@ export function getGuestCart(): Cart {
     const parsed = JSON.parse(storedCart) as Cart;
     if (!Array.isArray(parsed.items)) return emptyGuestCart();
 
-    return {
-      ...parsed,
-      id: null,
-      items: parsed.items.map(priceItem),
-      total: calculateTotal(parsed.items.map(priceItem)),
-    };
+    return summarize(parsed);
   } catch {
     return emptyGuestCart();
   }
 }
 
 function saveGuestCart(cart: Cart): Cart {
-  const nextCart = { ...cart, total: calculateTotal(cart.items) };
+  const nextCart = summarize(cart);
   window.localStorage.setItem(GUEST_CART_KEY, JSON.stringify(nextCart));
   return nextCart;
 }
@@ -50,19 +61,9 @@ export function addGuestCartItem(
 ): Cart {
   const cart = getGuestCart();
 
-  if (
-    cart.items.length > 0 &&
-    cart.professional_id &&
-    professionalId &&
-    cart.professional_id !== professionalId
-  ) {
-    throw new Error(
-      "Solo podes agregar productos del mismo comercio al carrito. Vacia el carrito primero para agregar productos de otro comercio.",
-    );
-  }
-
   const existingIndex = cart.items.findIndex(
     (item) =>
+      item.professional_id === professionalId &&
       item.product_id === newItem.product_id &&
       item.professional_product_id === newItem.professional_product_id &&
       item.service_id === newItem.service_id,
@@ -77,12 +78,12 @@ export function addGuestCartItem(
       quantity,
     });
   } else {
-    items.push(priceItem(newItem));
+    items.push({ ...newItem, professional_id: professionalId });
   }
 
   return saveGuestCart({
     id: null,
-    professional_id: cart.professional_id || professionalId,
+    professional_id: null,
     items,
     total: 0,
   });

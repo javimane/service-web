@@ -693,11 +693,10 @@ export const TERMS_SECTIONS: TermSectionItem[] = [
         </p>
         <ul>
           <li>
-            <strong>Plan Gratuito:</strong> El plan de prueba o gratuito tiene
-            una vigencia máxima de cuatro (4) meses desde su habilitación.
-            Cumplido este plazo, la cuenta profesional requerirá la contratación
-            de un plan arancelado (Básico, Standard o Premium) para mantener sus
-            beneficios.
+            <strong>Plan Gratuito:</strong> Tiene vigencia indefinida y permite publicar
+            productos, servicios y ofertas de empleo sin abono. Los planes Básico y
+            Premium ofrecen mayor visibilidad en los listados ordenados por plan,
+            con prioridad para Premium.
           </li>
           <li>
             <strong>

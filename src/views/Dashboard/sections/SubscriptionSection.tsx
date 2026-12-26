@@ -1,8 +1,8 @@
 "use client";
-import { useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ROUTES } from "@/routes/paths";
 import {
   Crown,
@@ -99,7 +99,7 @@ type DisplaySubscriptionStatus = "active" | "cancelled" | "past_due" | "none";
 function normalizeSubscriptionStatus(
   status?: string | null,
 ): DisplaySubscriptionStatus {
-  if (!status) return "none";
+  if (!status || status === "expired" || status === "pending" || status === "pending_payment") return "none";
   if (status === "cancelled" || status === "canceled") return "cancelled";
   if (status === "past_due") return "past_due";
   return "active";
@@ -122,7 +122,8 @@ const statusIcons: Record<DisplaySubscriptionStatus, typeof Check> = {
 export default function SubscriptionSection() {
   const router = useRouter();
   const { sessionStatus, refreshSession } = useAuth();
-  const [showPlans, setShowPlans] = useState(false);
+  const comparePlans = useSearchParams().get("plans") === "1";
+  const [showPlans, setShowPlans] = useState(comparePlans);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [localSubscription, setLocalSubscription] = useState<any>(null);
   const [feedback, setFeedback] = useState<{
@@ -133,6 +134,12 @@ export default function SubscriptionSection() {
   const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
   const isSubmittingAny = submittingPlanId !== null;
   const plansRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!comparePlans) return;
+    setShowPlans(true);
+    const frame = requestAnimationFrame(() => plansRef.current?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [comparePlans]);
 
   const showFeedback = (type: "success" | "error", text: string) => {
     setFeedback({ type, text });
@@ -203,6 +210,7 @@ export default function SubscriptionSection() {
   );
 
   const isExpired = useMemo(() => {
+    if (subscription?.plan === "free") return true;
     const dateStr = subscription?.expires_at || subscription?.nextPaymentDate;
     if (!dateStr) return false;
     const today = new Date();
@@ -415,12 +423,12 @@ export default function SubscriptionSection() {
                 </div>
                 <div className="subscription-detail__info">
                   <span className="subscription-detail__label">
-                    Próximo pago
+                    {activePlanId === "gratuito" ? "Vigencia" : "Próximo pago"}
                   </span>
                   <span className="subscription-detail__value">
                     {currentStatus === "cancelled" || !subscription
                       ? "—"
-                      : formatDate(displayNextPaymentDate)}
+                      : activePlanId === "gratuito" && currentStatus === "active" ? "Sin vencimiento" : formatDate(displayNextPaymentDate)}
                   </span>
                 </div>
               </div>
@@ -537,9 +545,9 @@ export default function SubscriptionSection() {
               ¿Cancelar suscripción?
             </h3>
             <p className="subscription-confirm__desc">
-              Perderás el acceso a las funcionalidades de tu plan{" "}
-              <strong>{currentPlan?.name}</strong> al finalizar el período de
-              facturación actual.
+              {activePlanId === "gratuito"
+                ? "Tu perfil profesional se desactivará al cancelar el plan. Podés volver a elegirlo más adelante."
+                : "Perderás el acceso a las funcionalidades de tu plan al finalizar el período de facturación actual."}
             </p>
             <div className="subscription-confirm__actions">
               <button data-action-tone="cancel"
@@ -648,13 +656,13 @@ export default function SubscriptionSection() {
                   const isThisSubmitting = submittingPlanId === plan.id;
                   const isDisabled =
                     isSubmittingAny ||
-                    (isFreePlan && hasSubscription) ||
+                    (isFreePlan && hasSubscription && activePlanId !== "gratuito") ||
                     (currentStatus === "active" && plan.id === activePlanId) ||
                     (currentStatus === "cancelled" && !isExpired);
 
                   let btnText = "Elegir plan";
                   if (isThisSubmitting) btnText = "Procesando...";
-                  else if (isFreePlan && hasSubscription)
+                  else if (isFreePlan && hasSubscription && activePlanId !== "gratuito")
                     btnText = "No disponible";
                   else if (
                     currentStatus === "active" &&

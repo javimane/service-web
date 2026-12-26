@@ -1,0 +1,26 @@
+.service-media__photo {
+  width: 100%;
+  height: 9rem;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+}
+.service-media__photo--large {
+  height: auto;
+  max-height: 24rem;
+  object-fit: contain;
+}
+.service-media__previous {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 400;
+  opacity: 0.8;
+  margin-right: var(--spacing-sm);
+}
+
+.service-card-modern .card-price:has(.service-media__previous) {
+  flex-wrap: wrap;
+}
+.service-card-modern .service-media__previous {
+  flex-basis: 100%;
+}

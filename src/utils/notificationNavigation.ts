@@ -66,6 +66,7 @@ export function getNotificationMeta(rawType?: string): NotificationMeta {
   const type = String(rawType || "").trim().toUpperCase();
 
   switch (type) {
+    case "FREE_PLAN_VISIBILITY":
     case "NEARBY_PRODUCT_OFFER":
       return { icon: Ticket, color: "orange", category: "promotions" };
 
@@ -182,6 +183,7 @@ export function getNotificationTargetUrl(
 ): string {
   const type = String(notif.type || "").trim().toUpperCase();
   const sourceId = notif.source_id ? String(notif.source_id).trim() : "";
+  if (type === "FREE_PLAN_VISIBILITY") return ROUTES.dashboard + "?view=subscription&plans=1";
   if (type === "NEARBY_PRODUCT_OFFER") {
     return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sourceId)
       ? `${ROUTES.products}/${sourceId}`

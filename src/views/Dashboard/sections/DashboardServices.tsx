@@ -1,4 +1,5 @@
 "use client";
+import { ServicePhoto, PreviousPrice } from "@/components/Cards/ServiceMedia";
 import { useAlert } from "@/context/AlertContext";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import {
@@ -32,6 +33,7 @@ import {
 import { getAccessToken } from "../../../utils/auth";
 import { commerceService } from "../../../services/commerceService";
 import CommissionsModal from "../../../components/CommissionsModal/CommissionsModal";
+import { uploadProductImage } from "@/services/storageUploads";
 import "./DashboardServices.css";
 
 export default function DashboardServices() {
@@ -52,12 +54,22 @@ export default function DashboardServices() {
   // Add/Edit modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    const url = photo ? URL.createObjectURL(photo) : "";
+    setPreview(url);
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [photo]);
   const [currentService, setCurrentService] = useState({
     id: null as number | null,
     name: "",
     description: "",
     categoryId: "",
     price: "",
+    offerPrice: "",
+    imageUrl: "",
     installmentsEnabled: false,
     maxInstallments: 3,
     serviceLocationIds: [] as string[],
@@ -230,6 +242,8 @@ export default function DashboardServices() {
       description: "",
       categoryId: "",
       price: "",
+      offerPrice: "",
+      imageUrl: "",
       installmentsEnabled: false,
       maxInstallments: 3,
       serviceLocationIds: [],
@@ -245,7 +259,9 @@ export default function DashboardServices() {
       name: service.name,
       description: service.description || "",
       categoryId: String(service.category_services_id),
-      price: String(service.base_price || ""),
+      price: String(service.base_price ?? ""),
+      offerPrice: String(service.offer_price ?? ""),
+      imageUrl: service.image_url ?? "",
       installmentsEnabled: Boolean(service.installments_enabled),
       maxInstallments: Math.max(1, Number(service.max_installments || 3)),
       serviceLocationIds: service.service_location_ids ?? [],
@@ -255,10 +271,12 @@ export default function DashboardServices() {
   };
 
   const closeModal = () => {
+    if (uploading) return;
+    setPhoto(null);
     setModalOpen(false);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (
       !currentService.name.trim() ||
       !currentService.categoryId ||
@@ -268,7 +286,28 @@ export default function DashboardServices() {
       return;
     }
 
+    const offer = currentService.offerPrice === "" ? null : Number(currentService.offerPrice);
+    if (offer !== null && (!Number.isFinite(offer) || offer <= 1 || offer >= Number(currentService.price) || Number(offer.toFixed(2)) !== offer)) {
+      setErrorMessage("La oferta debe superar $1 y ser menor al precio habitual, con hasta dos decimales.");
+      return;
+    }
+    let imageUrl = currentService.imageUrl;
+    if (photo) {
+      setUploading(true);
+      try {
+        imageUrl = (await uploadProductImage({ file: photo })).publicUrl;
+        setCurrentService(prev => ({ ...prev, imageUrl }));
+        setPhoto(null);
+      } catch {
+        setErrorMessage("No se pudo subir la imagen del servicio. Volvé a intentar.");
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
     const data = {
+      image_url: imageUrl || null,
+      offer_price: offer,
       professional_id: professionalId,
       category_services_id: Number(currentService.categoryId),
       name: currentService.name,
@@ -366,6 +405,7 @@ export default function DashboardServices() {
           <div className="dash-services__grid">
             {services.map((service) => (
               <div key={service.id} className="dash-services__card">
+                <ServicePhoto service={service} />
                 <div className="dash-services__card-header">
                   <div className="dash-services__card-info">
                     <h3>{service.name}</h3>
@@ -376,9 +416,10 @@ export default function DashboardServices() {
                     </span>
                   </div>
                   <div className="dash-services__card-price">
+                    <PreviousPrice service={service} />
                     {service.base_price ? (
                       <strong>
-                        {Number(service.base_price).toLocaleString("es-AR", {
+                        {Number(service.offer_price ?? service.base_price).toLocaleString("es-AR", {
                           style: "currency",
                           currency: "ARS",
                         })}
@@ -540,6 +581,22 @@ export default function DashboardServices() {
               </div>
 
               <div className="dash-services__field">
+                <label htmlFor="service-offer">Precio de oferta (opcional)</label>
+                <input id="service-offer" type="number" min="1.01" step="0.01" placeholder="Sin oferta"
+                  value={currentService.offerPrice}
+                  onChange={e => setCurrentService({ ...currentService, offerPrice: e.target.value })} />
+              </div>
+              <div className="dash-services__field">
+                <label htmlFor="service-photo">Imagen del servicio (opcional)</label>
+                <ServicePhoto service={{ image_url: preview || currentService.imageUrl }} large />
+                <input id="service-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading}
+                  onChange={e => { const file = e.target.files?.[0]; if (file) setPhoto(file); e.target.value = ""; }} />
+                {(photo || currentService.imageUrl) && <button type="button" disabled={uploading} onClick={() => {
+                  setPhoto(null);
+                  setCurrentService({ ...currentService, imageUrl: "" });
+                }}>Quitar imagen</button>}
+              </div>
+              <div className="dash-services__field">
                 <label>Descripción</label>
                 <textarea
                   rows={4}
@@ -643,9 +700,9 @@ export default function DashboardServices() {
               <button
                 className="dash-services__modal-save"
                 onClick={handleSave}
-                disabled={createMutation.isPending || updateMutation.isPending}
+                disabled={uploading || createMutation.isPending || updateMutation.isPending}
               >
-                {createMutation.isPending || updateMutation.isPending ? (
+                {uploading || createMutation.isPending || updateMutation.isPending ? (
                   <Loader2 className="animate-spin" size={18} />
                 ) : (
                   <span>

@@ -187,7 +187,6 @@ export default function DashboardSidebar({
         "promotions-all",
         "bank-promotions",
         "reels",
-        "jobs",
         "publications",
       ]);
       return blockedForFree.has(key);

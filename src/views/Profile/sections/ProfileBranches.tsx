@@ -13,11 +13,15 @@ export default function ProfileBranches({ professionalId }: { professionalId: nu
   const { data: branches = [], isLoading, isError } = useQuery({
     queryKey: ["professional-branches", professionalId],
     queryFn: () => commerceService.professionalLocations(professionalId),
-    enabled: isOpen && professionalId > 0,
+    enabled: professionalId > 0,
+    refetchInterval: 60000,
   });
 
+  const known = branches.filter(branch => typeof branch.is_open === "boolean");
+  const open = known.some(branch => branch.is_open);
   return (
     <>
+      {!isError && known.length > 0 && <strong className={open ? "profile-branches__open" : "profile-branches__closed"}>{open ? "Abierto" : "Cerrado"}</strong>}
       <button className="profile-branches__trigger" type="button" onClick={() => setIsOpen(true)}>
         <Store size={16} /> Ver sucursales
       </button>
@@ -38,6 +42,10 @@ export default function ProfileBranches({ professionalId }: { professionalId: nu
                   <h3>{branch.is_main ? "Sucursal Principal" : branch.name}</h3>
                 </div>
                 <p>{address || "Dirección no especificada"}</p>
+                <p className={branch.is_open ? "profile-branches__open" : "profile-branches__closed"}>
+                  {branch.is_open == null ? "Estado sin informar" : branch.is_open ? "Abierta" : "Cerrada"}
+                </p>
+                {branch.opening_hours && <p className="profile-branches__detail">{branch.opening_hours}</p>}
                 {branch.delivery_eta_minutes != null &&
                   <p className="profile-branches__detail"><Clock3 size={15} /> Entrega estimada: {branch.delivery_eta_minutes} min</p>}
                 {branch.phone && <p className="profile-branches__detail">Teléfono: {branch.phone}</p>}

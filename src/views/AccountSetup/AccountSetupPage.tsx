@@ -7,6 +7,7 @@ import { sileo } from "sileo";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react";
 import Navbar from "@/components/Navbar/Navbar";
+import { createProfessionalMeAction } from "@/app/actions/professionals";
 import { useAuth } from "@/context/AuthContext";
 import { getProfileAction, updateProfileAction } from "@/app/actions/profile";
 import {
@@ -24,6 +25,7 @@ import "./AccountSetupPage.css";
 
 type SetupStep = "personal" | "address" | "billing" | "commercial" | "profile" | "identity" | "done";
 
+const employerSteps: SetupStep[] = ["personal"];
 const buyerSteps: SetupStep[] = ["personal", "address", "billing", "done"];
 const professionalSteps: SetupStep[] = [
   "personal",
@@ -48,13 +50,14 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
   const { user, sessionStatus, loading, isAgeVerified, refreshSession } = useAuth();
   const isFullSetup = subscriptionReturn || (typeof window !== "undefined" &&
     localStorage.getItem("show_setup_on_login") === "true");
-  const personalNameOnly = sessionStatus?.requires_personal_name === true && !isFullSetup;
+  const employer = sessionStatus?.jobs_only === true && !subscriptionReturn;
+  const personalNameOnly = employer || (sessionStatus?.requires_personal_name === true && !isFullSetup);
   const isProfessional = Boolean(
     sessionStatus?.is_professional ||
       sessionStatus?.professional_id ||
       sessionStatus?.subscription?.professional_id,
   );
-  const steps = isProfessional ? professionalSteps : buyerSteps;
+  const steps = employer ? employerSteps : isProfessional ? professionalSteps : buyerSteps;
   const awaitingSubscription = subscriptionReturn && (
     !isProfessional || sessionStatus?.subscription?.status !== "active" ||
     !sessionStatus?.subscription?.plan || ["free", "gratuito"].includes(sessionStatus.subscription.plan)
@@ -91,8 +94,8 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
       const businessNameEntered = Boolean(companyName && personalName === companyName);
       setHasRegisteredName(Boolean(!personalNameOnly && !businessNameEntered &&
         profile.first_name?.trim() && profile.last_name?.trim()));
-      setFirstName(personalNameOnly || businessNameEntered ? "" : profile.first_name || nameParts[0] || "");
-      setLastName(personalNameOnly || businessNameEntered ? "" : profile.last_name || nameParts.slice(1).join(" ") || "");
+      setFirstName((personalNameOnly && !employer) || businessNameEntered ? "" : profile.first_name || nameParts[0] || "");
+      setLastName((personalNameOnly && !employer) || businessNameEntered ? "" : profile.last_name || nameParts.slice(1).join(" ") || "");
       setPhone(profile.phone || profile.phone_number || "");
       setDni(String(profile.dni ?? "").replace(/\D/g, ""));
     }).catch(() => {
@@ -101,7 +104,7 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
       if (active) setProfileLoaded(true);
     });
     return () => { active = false; };
-  }, [user?.id, steps, personalNameOnly, sessionStatus?.company_name, awaitingSubscription]);
+  }, [user?.id, steps, personalNameOnly, employer, sessionStatus?.company_name, awaitingSubscription]);
 
   const currentIndex = Math.max(0, steps.indexOf(step));
 
@@ -168,14 +171,30 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
             last_name: cleanLast,
             display_name: `${cleanFirst} ${cleanLast}`,
             ...(!personalNameOnly ? { dni: cleanDni } : {}),
-            ...(cleanPhone ? { phone: cleanPhone, phone_number: cleanPhone } : {}),
+            ...(!employer && cleanPhone ? { phone: cleanPhone, phone_number: cleanPhone } : {}),
           },
         });
         if (result?.serverError) throw new Error(result.serverError);
         if (personalNameOnly) {
+          if (employer && !sessionStatus.subscription) {
+            const activation = await createProfessionalMeAction({ token: getAccessToken() });
+            if (!activation?.data || activation.serverError) {
+              throw new Error(activation?.serverError || "No se pudo activar el plan gratuito. Intentá de nuevo.");
+            }
+          }
           const updatedSession = await refreshSession();
           if (!updatedSession || updatedSession.requires_personal_name) {
             throw new Error("El nombre personal debe ser diferente del nombre de tu empresa y coincidir con tu DNI.");
+          }
+          if (employer) {
+            if (updatedSession.subscription?.status !== "active") {
+              throw new Error("No se pudo confirmar tu plan. Revisá tu suscripción en el panel.");
+            }
+            localStorage.removeItem("show_setup_on_login");
+            localStorage.removeItem("show_plans_on_login");
+            localStorage.removeItem("account_setup_step_" + user.id);
+            router.replace(ROUTES.dashboard + "?view=jobs");
+            return;
           }
           if (localStorage.getItem("show_setup_on_login") !== "true" &&
               !localStorage.getItem(`account_setup_step_${user.id}`)) {
@@ -258,8 +277,8 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
       <main className="account-setup">
         <header className="account-setup__header">
           <span className="account-setup__eyebrow">CONFIGURACIÓN DE TU CUENTA</span>
-          <h1>{isProfessional ? "Prepará tu perfil profesional" : "Prepará tu cuenta para comprar"}</h1>
-          <p>Completá un paso a la vez. Podés volver más tarde: tus datos guardados permanecen en tu cuenta.</p>
+          <h1>{employer ? "Publicá empleos en Sercio" : isProfessional ? "Prepará tu perfil profesional" : "Prepará tu cuenta para comprar"}</h1>
+          <p>{employer ? "Confirmá tus datos para publicar gratis y gestionar tus búsquedas laborales." : "Completá un paso a la vez. Podés volver más tarde: tus datos guardados permanecen en tu cuenta."}</p>
           <div className="account-setup__progress" aria-label={`Paso ${currentIndex + 1} de ${steps.length}`}>
             {steps.map((item, index) => (
               <span
@@ -282,7 +301,7 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
 
           {step === "personal" && (
             <form id="account-setup-personal" className="account-setup__form" onSubmit={continueSetup}>
-              <p>{personalNameOnly
+              <p>{employer ? "Ingresá tu nombre y apellido." : personalNameOnly
                 ? "Ingresá tu nombre y apellido personales tal como figuran en tu DNI. No uses el nombre comercial: Didit compara estos datos con el documento."
                 : hasRegisteredName
                   ? "Ya guardamos tu nombre y apellido durante el registro. Completá tu DNI y teléfono para identificar tu cuenta y contactarte sobre tus compras."
@@ -362,7 +381,7 @@ export default function AccountSetupPage({ subscriptionReturn = false }: { subsc
               onClick={step === "personal" ? undefined : () => void continueSetup()}
               disabled={busy}
             >
-              {busy ? "Comprobando..." : step === "identity" || step === "done" ? "Ir a mi panel" : "Guardar y continuar"}
+              {busy ? "Comprobando..." : employer ? "Ir a Mis Empleos" : step === "identity" || step === "done" ? "Ir a mi panel" : "Guardar y continuar"}
               <ArrowRight size={17} />
             </button>
           </div>

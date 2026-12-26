@@ -191,3 +191,18 @@
 .register-terms__link:hover {
   color: var(--accent-hover);
 }
+
+.register-form__employer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.register-form__employer:has(:checked) {
+  border-color: var(--accent-color);
+}
+.register-form__employer input { accent-color: var(--accent-color); }
+.register-form__employer small { display: block; margin-top: var(--space-1); }

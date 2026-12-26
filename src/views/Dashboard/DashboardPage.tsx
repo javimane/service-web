@@ -86,6 +86,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (
+      !sessionStatus?.jobs_only &&
       (!routeView || routeView === "subscription") &&
       sessionStatus?.is_professional &&
       sessionStatus.subscription?.status === "active" &&
@@ -215,7 +216,7 @@ export default function DashboardPage() {
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !sessionStatus) return;
+    if (typeof window === "undefined" || !sessionStatus || sessionStatus.jobs_only) return;
 
     const isProfessionalWithoutPlan =
       sessionStatus.is_professional &&
@@ -272,7 +273,6 @@ export default function DashboardPage() {
     "promotions-all",
     "bank-promotions",
     "reels",
-    "jobs",
     "publications",
   ]);
 
@@ -343,7 +343,7 @@ export default function DashboardPage() {
 
   // Redirect to Settings if professional has active subscription but no company name
   useEffect(() => {
-    if (!myProfessional && !sessionStatus) return;
+    if (sessionStatus?.jobs_only || (!myProfessional && !sessionStatus)) return;
     const companies = myProfessional?.companies;
     const company = Array.isArray(companies) ? companies[0] : companies;
     const companyName = sessionStatus?.company_name || company?.name;
@@ -372,6 +372,7 @@ export default function DashboardPage() {
   // Mostrar el modal de cuenta no verificada una vez por sesión de browser
   useEffect(() => {
     if (
+      sessionStatus?.jobs_only ||
       !myProfessional ||
       !isProfessionalUser ||
       sessionStatus?.sell_verification_required
@@ -398,6 +399,7 @@ export default function DashboardPage() {
   }, [
     myProfessional,
     isProfessionalUser,
+    sessionStatus?.jobs_only,
     sessionStatus?.sell_verification_required,
   ]);
 
@@ -489,7 +491,7 @@ export default function DashboardPage() {
         <main
           className={`dashboard-main ${isSidebarCollapsed ? "dashboard-main--collapsed" : ""} ${isMobileSidebarMode ? "dashboard-main--mobile" : ""}`}
         >
-          {isProfessionalUser &&
+          {isProfessionalUser && !sessionStatus?.jobs_only &&
             myProfessional &&
             !(
               myProfessional?.companies_arca?.[0]?.is_verified ||

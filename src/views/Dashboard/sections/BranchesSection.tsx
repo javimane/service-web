@@ -5,6 +5,7 @@ import { GoogleMap, MarkerF, useJsApiLoader } from "@react-google-maps/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Store,
+  Truck,
   Plus,
   Edit2,
   Trash2,
@@ -592,13 +593,26 @@ export default function BranchesSection() {
         </button>
       </header>
 
-      <div className="branch-own-riders-actions">
-        <p>La empresa se hace cargo de los envíos (empleados propios)</p>
-        <button type="button" className="branches-section__add-btn" disabled={!companyId || enableAllMutation.isPending} onClick={() => enableAllMutation.mutate()}>
-          {enableAllMutation.isPending && <Loader2 size={16} className="btn-spinner" aria-hidden="true" />}
-          {enableAllMutation.isPending ? "Activando…" : "Activar en todas las sucursales"}
-        </button>
-        <button type="button" className="branches-section__add-btn" disabled={!companyId || coverageQuery.isFetching} onClick={() => coverageQuery.refetch()}>
+      <div className="branches-section__shipping-tools">
+        <div className="branches-section__own-delivery" role="group" aria-labelledby="own-delivery-title">
+          <div className="branches-section__delivery-info">
+            <Truck size={22} aria-hidden="true" />
+            <div>
+              <h2 id="own-delivery-title">Envíos con personal propio</h2>
+              <p>Tu equipo se encargará de los envíos de todas las sucursales, incluida la principal.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="branches-section__add-btn"
+            disabled={!companyId || enableAllMutation.isPending}
+            onClick={() => enableAllMutation.mutate()}
+          >
+            {enableAllMutation.isPending && <Loader2 size={16} className="btn-spinner" aria-hidden="true" />}
+            {enableAllMutation.isPending ? "Activando…" : "Activar en todas las sucursales"}
+          </button>
+        </div>
+        <button type="button" className="branches-section__add-btn branches-section__refresh-coverage" disabled={!companyId || coverageQuery.isFetching} onClick={() => coverageQuery.refetch()}>
           {coverageQuery.isFetching ? <Loader2 size={16} className="btn-spinner" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
           {coverageQuery.isFetching ? "Actualizando…" : "Actualizar cobertura"}
         </button>

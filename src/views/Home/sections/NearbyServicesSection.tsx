@@ -215,12 +215,12 @@ export default function NearbyServicesSection({
                         Professional: prof,
                         name: service.name,
                         avatar:
-                          prof?.profile?.avatar_url ||
+                          service.image_url || prof?.profile?.avatar_url ||
                           `https://ui-avatars.com/api/?name=${encodeURIComponent(prof?.profile?.display_name || "P")}`,
                         price:
-                          !service.base_price || Number(service.base_price) <= 1
+                          !(service.offer_price ?? service.base_price) || Number((service.offer_price ?? service.base_price)) <= 1
                             ? "Consultar"
-                            : `$${Number(service.base_price).toLocaleString("es-AR")}`,
+                            : `$${Number((service.offer_price ?? service.base_price)).toLocaleString("es-AR")}`,
                         distance: distanceStr,
                         rating: prof?.rating_avg || 0,
                       }}

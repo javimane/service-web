@@ -1,4 +1,5 @@
 "use client";
+import { ServicePhoto, PreviousPrice } from "@/components/Cards/ServiceMedia";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle, MapPin, Star, MessageCircle, User } from "lucide-react";
@@ -26,8 +27,8 @@ export default function ServiceDetailModal({ service, isOpen, onClose }) {
   const locationName = address?.province?.name || address?.city || "Mendoza";
   const rating = professional?.rating_avg || 0;
   const isVerified = company?.companies_arca?.[0]?.is_verified || false;
-  const price = service.base_price
-    ? `$${service.base_price.toLocaleString("es-AR")}`
+  const price = (service.offer_price ?? service.base_price)
+    ? `$${(service.offer_price ?? service.base_price).toLocaleString("es-AR")}`
     : "Consultar";
 
   const professionalId = service.professional_id || professional?.id || "";
@@ -79,6 +80,7 @@ export default function ServiceDetailModal({ service, isOpen, onClose }) {
         </div>
 
         <div className="service-detail-modal__body">
+          <ServicePhoto service={service} large />
           <h2 className="service-detail-modal__title-large">{service.name}</h2>
 
           <div className="service-detail-modal__section">
@@ -89,7 +91,7 @@ export default function ServiceDetailModal({ service, isOpen, onClose }) {
 
           <div className="service-detail-modal__section">
             <p className="service-detail-modal__price-large">
-              <span>Precio:</span> {price}
+              <span>Precio:</span> <PreviousPrice service={service} />{price}
             </p>
           </div>
         </div>

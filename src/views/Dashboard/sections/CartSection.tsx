@@ -71,7 +71,7 @@ export default function CartSection() {
   const { openAuth } = useAuthModal();
   const { showSuccess, showError, showAlert } = useAlert();
 
-  const [deliveryType, setDeliveryType] = useState<DeliveryType>("pickup");
+  const [selectedDeliveryType, setDeliveryType] = useState<DeliveryType>("pickup");
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [billingAddressId, setBillingAddressId] = useState("");
@@ -141,7 +141,9 @@ export default function CartSection() {
   });
 
   const items = useMemo(() => cart?.items ?? [], [cart?.items]);
-  const merchantId = cart?.professional_id;
+  const mixedCart = cart?.has_multiple_merchants === true;
+  const merchantId = mixedCart ? null : cart?.professional_id;
+  const pickupOnly = items.some(item => item.professional_product?.pickup_only === true);
   const hasService = items.some((item) =>
     Boolean(item.service_id || item.service),
   );
@@ -192,7 +194,8 @@ export default function CartSection() {
     enabled: hasService,
     staleTime: 1000 * 60 * 5,
   });
-  const activeDeliveryType: DeliveryType = hasService
+  const deliveryType = pickupOnly ? "pickup" : selectedDeliveryType;
+  const activeDeliveryType: DeliveryType = hasService && !pickupOnly
     ? "coordinate_with_merchant"
     : deliveryType;
 
@@ -234,7 +237,7 @@ export default function CartSection() {
           ),
         ),
       ),
-    enabled: productListingIds.length > 0,
+    enabled: !mixedCart && productListingIds.length > 0,
     staleTime: 0,
   });
   const stockAt = (item: (typeof items)[number], branch: Branch) => {
@@ -784,6 +787,15 @@ export default function CartSection() {
 
   const handleCheckout = () => {
     if (checkoutStartedRef.current || checkoutMutation.isPending) return;
+    if (mixedCart) {
+      showAlert({
+        type: "warning",
+        title: "Un comercio por pedido",
+        message: "No podés comprar artículos de distintos comercios en un mismo pedido. Dejá en el carrito solo los productos o servicios de un comercio para continuar.",
+        confirmText: "Volver al carrito",
+      });
+      return;
+    }
     if (
       productListingIds.length &&
       (inventoryError || !selectedBranch || !hasBranchStock(selectedBranch))
@@ -909,7 +921,7 @@ export default function CartSection() {
           {/* Items Column */}
           <div className="cart-items-column">
             {/* Merchant Banner notice */}
-            <div className="merchant-group-banner">
+            {!mixedCart && <div className="merchant-group-banner">
               <Store size={18} />
               <span>
                 {hasService ? "Contratando a" : "Comprando en"}{" "}
@@ -918,13 +930,13 @@ export default function CartSection() {
                   ? "El profesional se comunicará para acordar los detalles del servicio."
                   : "Cada pedido se procesa individualmente por comercio para asegurar el despacho."}
               </span>
-            </div>
+            </div>}
 
             <div className="cart-items-list">
               {items.map((item) => {
                 const name =
                   item.product?.name || item.service?.name || "Artículo";
-                const img = item.product?.image_url;
+                const img = item.product?.image_url ?? item.service?.image_url;
                 const unitPrice =
                   item.unit_price ??
                   item.product?.price ??
@@ -1022,7 +1034,7 @@ export default function CartSection() {
             </div>
 
             {/* Delivery Method Selector */}
-            <div className="cart-delivery-box">
+            {!mixedCart && <div className="cart-delivery-box">
               <h3 className="cart-box-title">Método de Entrega</h3>
               <div className="delivery-options-grid">
                 {!hasService ? (
@@ -1039,11 +1051,11 @@ export default function CartSection() {
                       <Store size={20} />
                       <div>
                         <strong>Retiro en sucursal</strong>
-                        <p>Gratis • Retiro inmediato al estar listo</p>
+                        <p>{pickupOnly ? "Tu pedido incluye un producto que solo admite retiro en tienda." : "Gratis • Retiro inmediato al estar listo"}</p>
                       </div>
                     </button>
 
-                    <button
+                    {!pickupOnly && <button
                       type="button"
                       disabled={Boolean(currentCapacityError)}
                       className={`delivery-option ${
@@ -1062,11 +1074,11 @@ export default function CartSection() {
                             : "Por rider o transporte asignado"}
                         </p>
                       </div>
-                    </button>
+                    </button>}
                   </>
                 ) : null}
 
-                <button
+                {!pickupOnly && <button
                   type="button"
                   className={`delivery-option ${
                     activeDeliveryType === "coordinate_with_merchant"
@@ -1090,12 +1102,12 @@ export default function CartSection() {
                         : "Para coordinar logística particular"}
                     </p>
                   </div>
-                </button>
+                </button>}
               </div>
 
               {!hasService && activeDeliveryType === "shipment" && <DeliveryTipNotice />}
 
-              {currentCapacityError && !hasService && (
+              {!pickupOnly && currentCapacityError && !hasService && (
                 <p className="no-branches-warning" role="status">
                   {currentCapacityError}
                 </p>
@@ -1362,7 +1374,7 @@ export default function CartSection() {
                     )}
                 </div>
               )}
-            </div>
+            </div>}
           </div>
 
           {/* Summary & Payment Column */}
@@ -1370,6 +1382,18 @@ export default function CartSection() {
             <div className="cart-summary-card">
               <h3 className="cart-box-title">Resumen de la Compra</h3>
 
+              {mixedCart ? (
+                <>
+                  <div className="cart-summary-row">
+                    <span>Subtotal</span>
+                    <span>${subtotal.toLocaleString("es-AR")}</span>
+                  </div>
+                  <button type="button" className="btn-primary cart-checkout-btn" onClick={handleCheckout}>
+                    Iniciar compra <ArrowRight size={18} />
+                  </button>
+                </>
+              ) : (
+              <>
               <div className="cart-summary-row">
                 <span>
                   {hasService ? "Subtotal servicios:" : "Subtotal productos:"}
@@ -1724,6 +1748,8 @@ export default function CartSection() {
                 <ShieldCheck size={16} />
                 <span>Pago protegido con custodia de fondos Sercio</span>
               </div>
+              </>
+              )}
             </div>
           </div>
         </div>

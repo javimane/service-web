@@ -38,6 +38,18 @@ describe("ServiceSlider", () => {
     },
   ];
 
+  it("muestra la foto y el precio anterior únicamente en el servicio con oferta e imagen", () => {
+    const services = [
+      { ...sampleServices[0], image_url: "https://example.org/photo.webp", offer_price: 52000 },
+      sampleServices[1],
+    ];
+    const { container } = render(<ServiceSlider title="Servicios" services={services} isLoading={false} />);
+    expect(container.querySelectorAll(".service-media__photo")).toHaveLength(1);
+    expect(container.querySelector("del")?.textContent).toContain("65.000");
+    expect(container.textContent).toContain("52.000");
+    expect(container.textContent).toContain("35.000");
+  });
+
   it("no renderiza nada si no hay servicios y no está cargando", () => {
     const { container } = render(
       <ServiceSlider title="Más Servicios" services={[]} isLoading={false} />,

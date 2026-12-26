@@ -8,6 +8,11 @@ import {
 import { ROUTES } from "@/routes/paths";
 
 describe("notificationNavigation", () => {
+  it("abre los planes desde la invitación a mejorar la visibilidad", () => {
+    const type = "FREE_PLAN_VISIBILITY";
+    expect(getNotificationTargetUrl({ type })).toBe("/panel?view=subscription&plans=1");
+    expect(getNotificationMeta(type).category).toBe("promotions");
+  });
   it("abre el producto de una oferta cercana", () => {
     const type = "NEARBY_PRODUCT_OFFER";
     const source_id = "12345678-1234-1234-1234-123456789012";

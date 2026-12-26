@@ -1,0 +1,20 @@
+.store-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #eef0f3;
+  color: #434a54;
+}
+.store-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.store-status[data-open="true"] { background: #dcfce7; color: #166534; }
+.store-status[data-open="false"] { background: #fee2e2; color: #991b1b; }

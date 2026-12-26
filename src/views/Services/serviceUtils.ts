@@ -5,14 +5,14 @@ export const getUniqueValues = (items, key) => {
 export const priceRangeOptions = [
   { id: "all", label: "Todos los precios", min: 0, max: Infinity },
   { id: "0-50000", label: "Hasta $50.000", min: 0, max: 50000 },
-  { id: "50000-150000", label: "$50.001 - $150.000", min: 50001, max: 150000 },
+  { id: "50000-150000", label: "$50.000,01 - $150.000", min: 50000.01, max: 150000 },
   {
     id: "150000-250000",
-    label: "$150.001 - $250.000",
-    min: 150001,
+    label: "$150.000,01 - $250.000",
+    min: 150000.01,
     max: 250000,
   },
-  { id: "250000-plus", label: "Más de $250.000", min: 250001, max: Infinity },
+  { id: "250000-plus", label: "Más de $250.000", min: 250000.01, max: Infinity },
 ];
 
 export const parsePrice = (price) => {
@@ -42,7 +42,7 @@ export const filterServices = (services, filters) => {
       filters.province === "All" || service.province === filters.province;
     const matchesCity = filters.city === "All" || service.city === filters.city;
 
-    const priceValue = parsePrice(service.base_price ?? service.price);
+    const priceValue = parsePrice(service.offer_price ?? service.base_price ?? service.price);
     const range = priceRangeOptions.find(
       (option) => option.id === filters.priceRange,
     );

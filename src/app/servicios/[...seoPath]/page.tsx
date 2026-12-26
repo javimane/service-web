@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const locationStr =
         [department, province].filter(Boolean).join(", ") || province || "";
 
-      const basePrice = Number(service?.base_price ?? service?.price);
+      const basePrice = Number(service?.offer_price ?? service?.base_price ?? service?.price);
       const hasRealPrice = Number.isFinite(basePrice) && basePrice > 1;
       const formattedPrice = hasRealPrice
         ? ` por $${basePrice.toLocaleString("es-AR")}`
@@ -107,7 +107,7 @@ export default async function Page({ params }: Props) {
       const locationStr =
         [department, province].filter(Boolean).join(", ") || province || "";
 
-      const basePrice = Number(serviceData?.base_price ?? serviceData?.price);
+      const basePrice = Number(serviceData?.offer_price ?? serviceData?.base_price ?? serviceData?.price);
       const hasRealPrice = Number.isFinite(basePrice) && basePrice > 1;
 
       const profileSeo = professional?.seo_path

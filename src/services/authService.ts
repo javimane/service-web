@@ -82,6 +82,7 @@ export type LoginResponse = {
   server_token?: string;
   sessionStatus: {
     is_professional: boolean;
+    jobs_only?: boolean;
     status?: boolean | string;
     professional_active: boolean;
     subscription_plan?: string | null;

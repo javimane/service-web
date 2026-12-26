@@ -422,6 +422,8 @@ export interface ServiceRow {
   readonly name: string;
   readonly description: string | null;
   readonly base_price: number | null;
+  readonly offer_price?: number | null;
+  readonly image_url?: string | null;
   readonly created_at: string | null;
   readonly updated_at: string | null;
   readonly seo_path?: string | null;

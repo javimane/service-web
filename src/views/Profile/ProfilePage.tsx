@@ -1,4 +1,5 @@
 "use client";
+import { ServicePhoto, PreviousPrice } from "@/components/Cards/ServiceMedia";
 import { getProfessionalDisplayName } from "@/utils/professionalDisplayName";
 import { useState, useRef, useMemo, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -128,12 +129,13 @@ function ProfileServiceCard({
         }
       }}
     >
+      <ServicePhoto service={service} />
       <div className="service-card-mini__header">
         <h3>{service.name}</h3>
-        <span className="price">
-          {!service.base_price || Number(service.base_price) <= 1
+        <span className="price"><PreviousPrice service={service} />
+          {!(service.offer_price ?? service.base_price) || Number((service.offer_price ?? service.base_price)) <= 1
             ? "Consultar"
-            : `$${Number(service.base_price).toLocaleString("es-AR")}`}
+            : `$${Number((service.offer_price ?? service.base_price)).toLocaleString("es-AR")}`}
         </span>
       </div>
       <button
@@ -1472,17 +1474,17 @@ export default function ProfilePage({
         <div className="modal-services-list">
           {services.map((service) => {
             const isConsult =
-              !service.base_price || Number(service.base_price) <= 1;
+              !(service.offer_price ?? service.base_price) || Number((service.offer_price ?? service.base_price)) <= 1;
             return (
               <div key={service.id} className="service-card-compact">
-                <div className="service-info">
+                <div className="service-info"><ServicePhoto service={service} />
                   <h3>{service.name}</h3>
                   <p>{service.description}</p>
                 </div>
-                <span className="service-price">
+                <span className="service-price"><PreviousPrice service={service} />
                   {isConsult
                     ? "Consultar"
-                    : `$${Number(service.base_price).toLocaleString("es-AR")}`}
+                    : `$${Number((service.offer_price ?? service.base_price)).toLocaleString("es-AR")}`}
                 </span>
               </div>
             );

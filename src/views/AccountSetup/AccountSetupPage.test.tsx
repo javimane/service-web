@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AccountSetupPage from "./AccountSetupPage";
 import { getProfileAction, updateProfileAction } from "@/app/actions/profile";
 import { commerceService } from "@/services/commerceService";
-import { getProfessionalDetailAction, getProfessionalMeAction } from "@/app/actions/professionals";
+import { createProfessionalMeAction, getProfessionalDetailAction, getProfessionalMeAction } from "@/app/actions/professionals";
 
 const { router, auth } = vi.hoisted(() => ({
   router: { push: vi.fn(), replace: vi.fn() },
@@ -37,6 +37,7 @@ vi.mock("@/app/actions/profile", () => ({
   updateProfileAction: vi.fn(),
 }));
 vi.mock("@/app/actions/professionals", () => ({
+  createProfessionalMeAction: vi.fn(),
   getProfessionalMeAction: vi.fn(),
   getProfessionalDetailAction: vi.fn(),
 }));
@@ -64,6 +65,18 @@ describe("AccountSetupPage", () => {
       data: { first_name: "Ana", last_name: "Pérez", dni: "30123456", phone: "1123456789" },
     } as any);
     vi.mocked(updateProfileAction).mockResolvedValue({ data: {} } as any);
+  });
+
+  it.each([null, "premium"])("abre empleos sin configurar ventas con plan %s", async (plan) => {
+    auth.sessionStatus = { is_professional: true, jobs_only: true, subscription: plan ? { status: "active", plan } : null };
+    auth.refreshSession.mockResolvedValue({ subscription: { status: "active", plan: plan || "free" } });
+    vi.mocked(createProfessionalMeAction).mockResolvedValue({ data: {} } as any);
+    render(<AccountSetupPage />);
+    await screen.findByDisplayValue("Ana");
+    expect(screen.queryByLabelText("DNI")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ir a Mis Empleos" }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/panel?view=jobs"));
+    expect(createProfessionalMeAction).toHaveBeenCalledTimes(plan ? 0 : 1);
   });
 
   it("espera la confirmación del plan pago y abre el alta profesional en la misma página", async () => {

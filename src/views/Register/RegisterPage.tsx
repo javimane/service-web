@@ -33,7 +33,7 @@ export default function RegisterPage({
     password: "",
     confirmPassword: "",
   });
-  const [role, setRole] = useState<"normal" | "professional">("normal");
+  const [role, setRole] = useState<"normal" | "professional" | "employer">("normal");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -293,6 +293,13 @@ export default function RegisterPage({
           </label>
         </div>
 
+        <label className="register-form__employer">
+          <input type="radio" name="role" value="employer" checked={role === "employer"}
+            onChange={() => setRole("employer")} />
+          <span><strong>Solo quiero publicar empleos</strong>
+            <small>Publicá gratis sin configurar ventas, cobros ni envíos.</small>
+          </span>
+        </label>
         {role === "professional" && (
           <GastronomicCheckbox
             checked={isGastronomic}

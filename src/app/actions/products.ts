@@ -27,6 +27,7 @@ const productListSchema = z.object({
   ean: z.string().optional(),
   wholesale: z.boolean().optional(),
   interest_free_installments: z.boolean().optional(),
+  pickup_only: z.boolean().optional(),
   free_shipping: z.boolean().optional(),
   is_offer: z.boolean().optional(),
   has_offer: z.boolean().optional(),

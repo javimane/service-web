@@ -1,3 +1,4 @@
+import StoreStatus from "@/components/Cards/StoreStatus";
 import Link from "next/link";
 import "./SpecialistCard.css";
 import { ROUTES } from "../../routes/paths";
@@ -47,6 +48,7 @@ export interface ProfessionalSpecialist {
   subscription?: ProfessionalSubscription[];
   address?: ProfessionalAddress[];
   professional_categories?: ProfessionalCategory[];
+  is_open?: boolean | null;
   company_name: string | null;
   profile?: ProfessionalProfile | null;
   is_matriculate?: boolean;
@@ -128,6 +130,7 @@ export default function SpecialistCard({ specialist }: SpecialistCardProps) {
           </h3>
         </Link>
 
+        {(specialist.company_name || specialist.is_open != null) && <StoreStatus open={specialist.is_open} />}
         {/* Specialty (replacing bio text) */}
         <span className="specialist-card__specialty">
           {specialty || "Servicios Profesionales"}

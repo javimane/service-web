@@ -255,14 +255,14 @@ describe("RegisterPage", () => {
     expect(await screen.findByLabelText("Código de confirmación")).toBeInTheDocument();
   });
 
-  it.each(["normal", "professional"])(
+  it.each(["normal", "professional", "employer"])(
     "confirma el código como %s en el mismo registro y sigue con la sesión iniciada",
     async (role) => {
       router.push.mockClear();
       router.replace.mockClear();
       vi.mocked(authService.login).mockClear();
       vi.mocked(authService.verifyRegistrationEmail).mockResolvedValueOnce({
-        sessionStatus: { is_professional: role === "professional" },
+        sessionStatus: { is_professional: role !== "normal", jobs_only: role === "employer" },
       });
       const onClose = vi.fn();
       render(<RegisterPage isModal onClose={onClose} />);
@@ -282,6 +282,7 @@ describe("RegisterPage", () => {
         target: { value: "Password1!" },
       });
       fireEvent.click(screen.getByRole("checkbox"));
+      if (role === "employer") fireEvent.click(screen.getByText("Solo quiero publicar empleos"));
       if (role === "professional")
         fireEvent.click(screen.getByLabelText("Soy Profesional/Comercio"));
       fireEvent.click(screen.getByRole("button", { name: /^Registrarse$/i }));
@@ -295,6 +296,7 @@ describe("RegisterPage", () => {
         );
       }
       const code = await screen.findByLabelText("Código de confirmación");
+      expect(registerMock).toHaveBeenLastCalledWith(expect.objectContaining({ role }));
       expect(screen.getByText("Código de verificación enviado")).toBeInTheDocument();
       expect(screen.getByText("juan@example.com")).toBeInTheDocument();
       expect(onClose).not.toHaveBeenCalled();

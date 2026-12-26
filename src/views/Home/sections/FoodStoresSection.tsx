@@ -1,5 +1,6 @@
 "use client";
 
+import StoreStatus from "@/components/Cards/StoreStatus";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Utensils } from "lucide-react";
@@ -10,6 +11,7 @@ import "./FoodStoresSection.css";
 type FoodStore = {
   id: number;
   seo_path?: string;
+  is_open?: boolean | null;
   company_name?: string;
   delivery_eta_minutes?: number | null;
   profile?: { display_name?: string; avatar_url?: string; portfolio_image_url?: string };
@@ -17,6 +19,7 @@ type FoodStore = {
 
 export default function FoodStoresSection({ provinceId }: { provinceId?: number }) {
   const { data: stores = [] } = useQuery<FoodStore[]>({
+    refetchInterval: 60000,
     queryKey: ["food-stores", provinceId],
     queryFn: async () => {
       const result = await getProfessionalsAction({ provinceId, limit: 20, is_gastronomic: true });
@@ -51,6 +54,7 @@ export default function FoodStoresSection({ provinceId }: { provinceId?: number 
                 </div>
                 <div className="food-stores__info">
                   <h3>{name}</h3>
+                  <StoreStatus open={store.is_open} />
                   {typeof eta === "number" && eta > 0 && (
                     <span className="food-stores__eta">Demora de {eta} min</span>
                   )}

@@ -158,7 +158,7 @@ export default function CategoriesPage() {
       // Handle both backend naming conventions
       const services = prof.Services || prof.services || [];
       if (services.length > 0) {
-        minPrice = Math.min(...services.map((s: any) => s.base_price || 0));
+        minPrice = Math.min(...services.map((s: any) => s.offer_price ?? s.base_price ?? 0));
       }
 
       const acceptedJobs = prof.accepted_proposals_count || 0;

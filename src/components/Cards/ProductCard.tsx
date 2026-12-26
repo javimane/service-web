@@ -24,6 +24,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
     ? sellers.find((entry: any) => entry?.is_active !== false) || sellers[0]
     : null;
 
+  const alternative = Array.isArray(sellers) && sellers.find((entry: any) =>
+    entry !== seller && entry?.is_active !== false && Number(entry?.price) > 1 &&
+    (entry.stock == null || entry.stock > 0) && (!entry.listing_status || entry.listing_status === "active"));
+  const discounted = alternative?.offer_price > 1 && Number(alternative.offer_price) < Number(alternative.price);
   const sortedImages = Array.isArray(images)
     ? [...images].sort(
         (a: any, b: any) =>
@@ -170,8 +174,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
               Por mayor: ${formatPrice(wholesalePrice)} c/u desde {wholesaleUnit} un.
             </span>
           )}
-          {hasFreeShipping && (
+          {seller?.pickup_only ? <span>Solo retiro en tienda</span> : hasFreeShipping && (
             <span className="nearby-product-card__free-shipping">Envío gratis</span>
+          )}
+          {alternative && (
+            <div className="nearby-product-card__alternative">
+              Otra opción de compra
+              {discounted && <del>${formatPrice(Number(alternative.price))}</del>}
+              <strong>${formatPrice(Number(discounted ? alternative.offer_price : alternative.price))}</strong>
+              {alternative.pickup_only && <small>Solo retiro en tienda</small>}
+            </div>
           )}
         </div>
       </div>

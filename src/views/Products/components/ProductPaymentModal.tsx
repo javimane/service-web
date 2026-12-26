@@ -173,7 +173,10 @@ export default function ProductPaymentModal({
       ),
     [branches, selectedAddress, locationStocks, quantity, totalStock],
   );
-  const hasShippingBranch = shippingBranches.length > 0;
+  const pickupOnly = product?.ProfessionalProducts?.find(
+    (listing: any) => listing.id === professionalProductId,
+  )?.pickup_only ?? product?.pickup_only ?? false;
+  const hasShippingBranch = !pickupOnly && shippingBranches.length > 0;
   useEffect(() => {
     const current = branches.find((branch) => branch.id === selectedBranchId);
     const canUse = (branch: Branch) =>
@@ -1140,7 +1143,7 @@ export default function ProductPaymentModal({
                         ? "product-payment-modal__delivery-card--active"
                         : ""
                     }`}
-                    onClick={() => setDeliveryType("coordinate_with_merchant")}
+                    disabled={pickupOnly} onClick={() => setDeliveryType("coordinate_with_merchant")}
                   >
                     <MessageCircle size={18} />
                     <div>
