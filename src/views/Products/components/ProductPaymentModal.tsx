@@ -26,7 +26,7 @@ import {
   Lock,
   MapPin,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   commerceService,
   MarketplaceCommission,
@@ -89,6 +89,7 @@ export default function ProductPaymentModal({
   pageMode = false,
   initialQuantity = 1,
 }: ProductPaymentModalProps) {
+  const queryClient = useQueryClient();
   const router = useRouter();
   const { data: cardConfig } = useCardPaymentConfig();
   const { user, isAgeVerified } = useAuth();
@@ -278,11 +279,11 @@ export default function ProductPaymentModal({
   });
 
   const { data: savedCards = [] } = useQuery<UserPaymentMethod[]>({
-    queryKey: ["user-payment-methods"],
+    queryKey: ["user-payment-methods", user?.id],
     queryFn: async () => {
       return await commerceService.getUserPaymentMethods();
     },
-    enabled: isOpen,
+    enabled: isOpen && Boolean(user),
     select: (cards: UserPaymentMethod[]) =>
       cards.filter(
         (card) => (card.provider || "getnet") === cardConfig?.provider,
@@ -291,7 +292,8 @@ export default function ProductPaymentModal({
 
   const [useSavedCard, setUseSavedCard] = useState<boolean>(true);
   const [selectedSavedCardId, setSelectedSavedCardId] = useState<string>("");
-  const [saveCardForFuture, setSaveCardForFuture] = useState<boolean>(false);
+  const [saveTestCard, setSaveTestCard] = useState(false);
+  const [saveCardForFuture, setSaveCardForFuture] = useState<boolean>(true);
   const [cardType, setCardType] = useState<"credit" | "debit">("credit");
 
   // Card details (Getnet)
@@ -616,7 +618,7 @@ export default function ProductPaymentModal({
 
     if (paymentMethod === "card") {
       if (useSavedCard && selectedCard) {
-        if (cardCvv.length > 0 && cardCvv.length < 3) {
+        if ((cardConfig?.provider === "payway" || cardCvv.length > 0) && cardCvv.length < 3) {
           showError("Código de seguridad (CVV) inválido.");
           return;
         }
@@ -723,7 +725,7 @@ export default function ProductPaymentModal({
           save_card:
             providerMethod === "payway_card" &&
             saveCardForFuture &&
-            !useSavedCard,
+            !(useSavedCard && selectedCard),
           professional_id: professionalId,
           professional_product_id: professionalProductId,
           quantity: quantity,
@@ -778,8 +780,8 @@ export default function ProductPaymentModal({
         if (
           paymentMethod === "card" &&
           !useSavedCard &&
-          saveCardForFuture &&
           providerMethod === "getnet_card" &&
+          saveTestCard &&
           process.env.NODE_ENV === "development"
         ) {
           const [mmStr, yyStr] = cardExpiry.split("/");
@@ -798,13 +800,14 @@ export default function ProductPaymentModal({
             .catch((e) => console.error("Error guardando tarjeta:", e));
         }
 
+        if (res.card_saved) void queryClient.invalidateQueries({ queryKey: ["user-payment-methods", user?.id] });
         setCompletedOrder({
           ...res.order,
           card_saved: res.card_saved,
           save_requested:
             providerMethod === "payway_card" &&
             saveCardForFuture &&
-            !useSavedCard,
+            !(useSavedCard && selectedCard),
         });
         showSuccess(
           res.payment_status === "approved"
@@ -1709,13 +1712,19 @@ export default function ProductPaymentModal({
                         </div>
 
                         {/* Checkbox para guardar tarjeta */}
-                        {process.env.NODE_ENV === "development" && (
+                        {cardConfig?.provider === "payway" ? (
+                          <label className="product-payment-modal__save-card-label">
+                            <input type="checkbox" checked={saveCardForFuture}
+                              onChange={event => setSaveCardForFuture(event.target.checked)} />
+                            Guardar tarjeta después del pago
+                          </label>
+                        ) : process.env.NODE_ENV === "development" && (
                           <label className="product-payment-modal__save-card-label">
                             <input
                               type="checkbox"
-                              checked={saveCardForFuture}
+                              checked={saveTestCard}
                               onChange={(e) =>
-                                setSaveCardForFuture(e.target.checked)
+                                setSaveTestCard(e.target.checked)
                               }
                             />
                             Guardar tarjeta de prueba para compras futuras

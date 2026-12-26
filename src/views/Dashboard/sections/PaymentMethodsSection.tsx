@@ -161,7 +161,7 @@ export default function PaymentMethodsSection() {
     try {
       if ((await getCardConfig()).provider === "payway") {
         showSuccess(
-          "Para guardar una tarjeta, usala en una compra y marcá “Guardar tarjeta después del pago”.",
+          "Al pagar con una tarjeta nueva, la opción de guardarla viene activada. Podés desmarcarla antes de pagar.",
         );
         return;
       }
@@ -299,8 +299,7 @@ export default function PaymentMethodsSection() {
           <div>
             <strong>Guardá tu tarjeta durante una compra</strong>
             <p>
-              Primero realizá una compra con tarjeta y marcá «Guardar tarjeta
-              después del pago». Cuando el pago se apruebe, la tarjeta aparecerá acá.
+              Al pagar con una tarjeta nueva, la opción de guardarla viene activada. Podés desmarcarla antes de pagar.
             </p>
           </div>
         </div>

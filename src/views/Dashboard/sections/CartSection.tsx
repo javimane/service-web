@@ -97,7 +97,7 @@ export default function CartSection() {
     cvv: "",
     type: "credit" as "credit" | "debit",
   });
-  const [savePaywayCard, setSavePaywayCard] = useState(false);
+  const [savePaywayCard, setSavePaywayCard] = useState(true);
   const [installments, setInstallments] = useState(1);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [activeQrData, setActiveQrData] = useState<PayCloudQrResponse | null>(
@@ -639,6 +639,7 @@ export default function CartSection() {
       );
     },
     onSuccess: async (res) => {
+      if (res.card_saved) void queryClient.invalidateQueries({ queryKey: ["user-payment-methods", user?.id] });
       if (paymentMethod === "paycloud_qr" && res.qr) {
         setActiveQrData(res.qr);
         setQrTimerSeconds(900);
@@ -664,7 +665,10 @@ export default function CartSection() {
         queryClient.invalidateQueries({ queryKey: ["user-cart"] });
         showSuccess(
           res.payment_status === "approved"
-            ? "¡Pago procesado con éxito!"
+            ? paymentMethod === "card" && cardConfig?.provider === "payway" &&
+              savePaywayCard && !savedCards.some(card => card.id === selectedCardId) && res.card_saved === false
+              ? "Pago confirmado. No se pudo guardar la tarjeta. Revisá Mis Compras."
+              : "¡Pago procesado con éxito!"
             : "Estamos verificando tu pago. Consultá Mis Compras sin volver a pagar.",
         );
         router.push(`${ROUTES.dashboard}?view=purchases`);

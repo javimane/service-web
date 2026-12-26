@@ -5,7 +5,7 @@ import { getCardConfig, tokenizePayway, validateCardholder } from "@/services/ca
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CreditCard,
   QrCode,
@@ -61,6 +61,7 @@ export default function ServicePaymentModal({
   professionalPhone,
   pageMode = false,
 }: ServicePaymentModalProps) {
+  const queryClient = useQueryClient();
   const router = useRouter();
   const { data: cardConfig } = useCardPaymentConfig();
   const { user, isAgeVerified } = useAuth();
@@ -96,7 +97,17 @@ export default function ServicePaymentModal({
 
   // Submission & Results
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [saveCard, setSaveCard] = useState(false);
+  const [saveCard, setSaveCard] = useState(true);
+  const [savedCardId, setSavedCardId] = useState("");
+  const { data: cards = [] } = useQuery({
+    queryKey: ["user-payment-methods", user?.id],
+    queryFn: () => commerceService.getUserPaymentMethods(),
+    enabled: isOpen && Boolean(user) && cardConfig?.provider === "payway",
+  });
+  const paywayCards = cards.filter(card => card.provider === "payway");
+  const savedCard = cardConfig?.provider === "payway"
+    ? paywayCards.find(card => card.id === savedCardId)
+    : undefined;
   const submittingRef = useRef(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
   const [activeQr, setActiveQr] = useState<PayCloudQrResponse | null>(null);
@@ -235,7 +246,11 @@ export default function ServicePaymentModal({
       return;
     }
 
-    if (paymentMethod === "card") {
+    if (paymentMethod === "card" && savedCard && cardCvv.length < 3) {
+      showError("Ingresá el código de seguridad de la tarjeta.");
+      return;
+    }
+    if (paymentMethod === "card" && !savedCard) {
       const cleanCard = cardNumber.replace(/\s/g, "");
       if (cleanCard.length < 15) {
         showError("Ingresa un número de tarjeta válido (15 o 16 dígitos).");
@@ -272,7 +287,7 @@ export default function ServicePaymentModal({
         if (config.provider === 'payway') {
           if (!billingAddressId || !billingAddressComplete) throw new Error('Seleccioná o completá la dirección del comprador antes de pagar.');
           refreshPayment = () => tokenizePayway(config, { number: cardNumber, holder: cardHolder.trim(),
-            dni: cardDni.trim(), expiry: cardExpiry, cvv: cardCvv, type: cardType });
+            dni: cardDni.trim(), expiry: cardExpiry, cvv: cardCvv, type: cardType }, savedCard);
           const prepared = await refreshPayment();
           token = prepared.card_token;
           paywayData = prepared;
@@ -283,7 +298,7 @@ export default function ServicePaymentModal({
         }
       }
       const res = await commerceService.checkout({
-        ...paywayData, save_card: providerMethod === 'payway_card' && saveCard,
+        ...paywayData, save_card: providerMethod === 'payway_card' && !savedCard && saveCard,
         professional_id: Number(professionalId || 0),
         service_id: String(service.id),
         quantity: quantity,
@@ -317,7 +332,8 @@ export default function ServicePaymentModal({
         setActiveQr(res.qr);
         setQrSecondsLeft(900);
       } else {
-        setCompletedOrder({ ...res.order, card_saved: res.card_saved, save_requested: providerMethod === 'payway_card' && saveCard });
+        if (res.card_saved) void queryClient.invalidateQueries({ queryKey: ["user-payment-methods", user?.id] });
+        setCompletedOrder({ ...res.order, card_saved: res.card_saved, save_requested: providerMethod === 'payway_card' && !savedCard && saveCard });
         showSuccess(res.payment_status === 'approved' ? '¡Pago procesado con éxito!' : 'Estamos verificando tu pago. Consultá Mis Compras sin volver a pagar.');
       }
     } catch (err: any) {
@@ -670,7 +686,7 @@ export default function ServicePaymentModal({
             </div>
 
             {/* Getnet Card Details */}
-            {paymentMethod === 'card' && cardConfig?.provider === 'payway' && (
+            {paymentMethod === 'card' && cardConfig?.provider === 'payway' && !savedCard && (
               <label><input type="checkbox" checked={saveCard} onChange={e => setSaveCard(e.target.checked)} /> Guardar tarjeta después del pago</label>
             )}
             {paymentMethod === "card" && (
@@ -701,6 +717,29 @@ export default function ServicePaymentModal({
                   </select>
                 </div>
 
+                {cardConfig?.provider === "payway" && paywayCards.length > 0 && (
+                  <label className="service-payment-modal__field">
+                    Tarjeta
+                    <select className="service-payment-modal__select" value={savedCardId}
+                      onChange={event => {
+                        setSavedCardId(event.target.value);
+                        setCardCvv("");
+                        setInstallments(1);
+                      }}>
+                      <option value="">Usar una tarjeta nueva</option>
+                      {paywayCards.map(card => (
+                        <option key={card.id} value={card.id}>{card.card_brand} •••• {card.last_four}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {savedCard ? (
+                  <label className="service-payment-modal__field">
+                    Código de seguridad
+                    <input className="service-payment-modal__input" type="password" inputMode="numeric"
+                      autoComplete="cc-csc" maxLength={4} value={cardCvv} onChange={handleCvvChange} />
+                  </label>
+                ) : <>
                 <div className="service-payment-modal__field">
                   <label className="service-payment-modal__label">
                     Número de Tarjeta:
@@ -789,6 +828,7 @@ export default function ServicePaymentModal({
                     />
                   </div>
                 </div>
+                </>}
               </div>
             )}
 
