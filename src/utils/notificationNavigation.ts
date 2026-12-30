@@ -131,6 +131,7 @@ export function getNotificationMeta(rawType?: string): NotificationMeta {
 
     // ── Logística Rider ──
     case "TRIP_OFFER":
+    case "PRIVATE_FREIGHT_UPDATE":
       return { icon: Truck, color: "teal", category: "system" };
 
     // ── Presupuestos ──
@@ -254,6 +255,12 @@ export function getNotificationTargetUrl(
       return sourceId
         ? `${ROUTES.dashboard}?view=purchases&orderId=${encodeURIComponent(sourceId)}`
         : `${ROUTES.dashboard}?view=purchases`;
+
+    // ── Fletes particulares: /envios-particulares?trip=... ──
+    case "PRIVATE_FREIGHT_UPDATE":
+      return sourceId
+        ? `/envios-particulares?trip=${encodeURIComponent(sourceId)}`
+        : "/envios-particulares";
 
     // ── Logística Rider: /panel?view=riders ──
     case "TRIP_OFFER":

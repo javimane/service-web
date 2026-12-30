@@ -1,0 +1,130 @@
+.freight-history {
+  max-width: 720px;
+  margin: auto;
+  padding: 32px 16px 100px;
+  color: var(--text-primary);
+}
+.freight-history :is(article, nav) {
+  margin-top: 18px;
+}
+.freight-history article {
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.freight-history h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.freight-history h2 {
+  margin: 14px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.freight-history :is(nav, main > div, article > div),
+.freight-courier :is(form > div, section > div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.freight-history > div {
+  margin-bottom: 16px;
+}
+.freight-history article > div:nth-of-type(2) {
+  border-top: 1px solid var(--border-color);
+  margin: 12px 0;
+  padding-top: 12px;
+}
+.freight-history :is(button, a, summary),
+.freight-courier :is(button, a) {
+  cursor: pointer;
+  font-weight: 600;
+  color: #bc4700;
+  padding: 8px 0;
+  display: inline-block;
+}
+.freight-history > div:first-child a,
+.freight-courier button[type="submit"],
+.freight-courier form button:not([type]) {
+  color: white;
+  background: #bd4500;
+  padding: 9px 16px;
+  border-radius: 12px;
+}
+.freight-history button:disabled,
+.freight-courier button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.freight-courier {
+  background: #f4f7fa;
+  color: #19293c;
+  padding: 14px;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.freight-courier fieldset {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.freight-courier :is(a, button) {
+  background: white;
+  font-weight: 600;
+  color: #174672;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #ced8df;
+  margin: 4px 6px 4px 0;
+}
+.freight-courier a {
+  display: inline-block;
+  color: #146545;
+}
+.freight-courier :is(input, textarea) {
+  background: white;
+  color: #19293c;
+  padding: 10px;
+  border: 1px solid #ced8df;
+  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.freight-courier input {
+  flex: 1;
+}
+.freight-courier button[aria-pressed] {
+  background: transparent;
+  color: #818995;
+  border: 0;
+  font-size: 26px;
+  padding: 5px;
+}
+.freight-courier button.text-amber-600,
+.freight-courier button.text-yellow-600 {
+  color: #c56300;
+}
+.freight-courier [role="log"] {
+  display: block;
+  max-height: 240px;
+  overflow: auto;
+  padding: 6px 0;
+}
+.freight-courier [role="log"] > div {
+  padding: 8px;
+  margin-bottom: 6px;
+  background: white;
+  width: fit-content;
+  max-width: 90%;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.freight-courier [role="log"] > div.ml-auto {
+  margin-left: auto;
+  background: #ffead9;
+}

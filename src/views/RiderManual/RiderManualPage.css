@@ -109,6 +109,36 @@
   line-height: 1.55;
 }
 
+.rider-manual__guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.rider-manual__guides .rider-manual__start-link {
+  height: auto;
+  margin-top: 0;
+  padding-block: var(--space-2);
+}
+
+.rider-manual__section-heading {
+  scroll-margin-top: var(--space-5);
+}
+
+.rider-manual__freight-index {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.rider-manual__freight-index a {
+  color: var(--brand-blue);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
 .rider-manual__start-link {
   position: relative;
   z-index: 1;
@@ -467,6 +497,10 @@
 }
 
 @media (max-width: 640px) {
+  .rider-manual__guides {
+    flex-direction: column;
+  }
+
   .rider-manual__topbar-label,
   .rider-manual__toc {
     display: none;

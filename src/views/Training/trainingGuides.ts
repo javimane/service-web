@@ -11,6 +11,19 @@ type Guide = {
 
 export const trainingGroups: { title: string; guides: Guide[] }[] = [
   {
+    title: "Fletes particulares",
+    guides: [
+      {id:"invitados-flete",title:"Coordinar un flete a distancia",purpose:"Enviar o recibir bultos sin que los contactos tengan una cuenta.",steps:[
+        "En Envíos particulares indicá los domicilios, quién entrega y quién recibe. Verificá los teléfonos, el vehículo y la tarifa antes de pagar.",
+        "Cuando se asigne el fletero, entrá en Mis envíos y compartí el enlace de retiro. El destinatario recibe de vos un enlace diferente cuando la carga esté en viaje.",
+        "Elegí WhatsApp, copiar o compartir desde tu equipo. Revisá el nombre y los últimos cuatro dígitos. Si te equivocaste, desactivá los enlaces de esa etapa y generá uno nuevo.",
+        "El remitente compara la selfie y el vehículo. Tras la llegada, registra la foto de carga. Si la toma el fletero, vos debés revisarla y aprobarla. Solo después corresponde mostrar el QR o código.",
+        "Quien recibe revisa los bultos antes de confirmar. Ante daños, faltantes o identidad incorrecta, informá la incidencia y pedí ayuda. No compartas códigos por mensaje.",
+        "Si hace falta volver, autorizá el cargo desde tu cuenta. Compartí el enlace de regreso con quien recibirá la devolución en origen. Se habilita un nuevo código al llegar."
+      ],cases:"Si el contacto está sin conexión, llamalo cuando esté presente y comunicale el código disponible solo después de las mismas verificaciones. Si nadie puede confirmar, contactá a soporte."},
+    ],
+  },
+  {
     title: "Primeros pasos",
     guides: [
       {

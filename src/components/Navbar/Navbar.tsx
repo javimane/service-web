@@ -402,6 +402,16 @@ export default function Navbar() {
       path: `${ROUTES.dashboard}?view=payment-methods`,
     },
     {
+      label: "Envíos particulares",
+      icon: ShoppingCart,
+      path: "/envios-particulares",
+    },
+    {
+      label: "Mis fletes",
+      icon: ShoppingCart,
+      path: "/mis-fletes",
+    },
+    {
       label: "Carrito",
       icon: ShoppingCart,
       path: `${ROUTES.dashboard}?view=cart`,
@@ -724,6 +734,8 @@ export default function Navbar() {
           {/* Right side — authenticated */}
           {user ? (
             <div className="navbar__right">
+              <Link href="/envios-particulares">Enviar paquete</Link>
+              <Link href="/mis-fletes">Mis fletes</Link>
               <Link
                 href={ROUTES.cart}
                 className="navbar__icon-btn"

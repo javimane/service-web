@@ -1,0 +1,15 @@
+.freight { max-width: 980px; margin: 0 auto; padding: 32px 20px 100px; color: var(--text-primary); }
+.freight h1,.freight h2,.freight h3 { margin: 20px 0 12px; font-weight: 700; }
+.freight h1 {font-size: 30px}
+.freight h2 {font-size: 22px}
+.freight-points,.freight-items { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 16px; }
+.freight-items {grid-template-columns: repeat(auto-fit,minmax(125px,1fr))}
+.freight fieldset,.freight article {min-width:0; border:1px solid var(--border-color);border-radius:16px;padding:18px;background:var(--bg-card);margin:14px 0}
+.freight label,.freight input,.freight select,.freight textarea {display:block;width:100%;margin:7px 0 14px}
+.freight input,.freight select,.freight textarea {border:1px solid var(--border-color);border-radius:8px;padding:10px;background:var(--bg-primary);color:inherit}
+.freight legend {font-size:19px;font-weight:700;padding:0 6px}
+.freight button,.freight a {display:inline-block;margin:8px 10px 8px 0;cursor:pointer;color:var(--accent-color);font-weight:600}
+.freight button {background:#1555b7;color:white;border-radius:10px;padding:10px 16px}
+.freight button:disabled {opacity:.5}
+.freight [role=alert] {color:#c34222}
+.freight p {margin-bottom:8px}

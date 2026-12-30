@@ -701,13 +701,18 @@ export default function DashboardSidebar({
   return (
     <>
       <aside
-        className={`dashboard-sidebar ${isCollapsed ? "dashboard-sidebar--collapsed collapsed" : ""}`}
+        className={`dashboard-sidebar dashboard-sidebar--desktop ${isCollapsed ? "dashboard-sidebar--collapsed collapsed" : ""}`}
       >
-        <div
-          className="sidebar-header"
-          onClick={isCollapsed ? onToggle : undefined}
-        >
-          {!isCollapsed && <span className="sidebar-header__title">Menú</span>}
+        <div className="sidebar-header">
+          <button
+            type="button"
+            className="brand-home-btn"
+            onClick={() => router.push(ROUTES.home)}
+            title="Ir a Inicio"
+          >
+            <Home size={16} />
+            {!isCollapsed && <span className="nav-label">Inicio</span>}
+          </button>
           {onToggle && (
             <button
               type="button"
@@ -728,19 +733,7 @@ export default function DashboardSidebar({
           )}
         </div>
 
-        <div className="sidebar-home-wrap">
-          <button
-            type="button"
-            className="brand-home-btn"
-            onClick={() => router.push(ROUTES.home)}
-            title="Ir a Inicio"
-          >
-            <Home size={18} />
-            {!isCollapsed && <span className="nav-label">Inicio</span>}
-          </button>
-        </div>
-
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Menú del panel">
           {renderNavItems()}
           {renderSupportActions()}
         </nav>

@@ -5,6 +5,7 @@
       {
         "appID": "6576T54FC4.com.app.sercio.sercio",
         "paths": [
+          "NOT /envios-particulares/acceso/*",
           "*"
         ]
       }

@@ -14,6 +14,7 @@ export const TERMS_SECTIONS: TermSectionItem[] = [
     title: "1. Introducción y Naturaleza del Servicio",
     content: (
       <>
+        <p>Si vas a pedir un envío particular, consultá las <a href="#fletes">condiciones de los fletes</a>.</p>
         <p>
           Sercio es una plataforma tecnológica digital que facilita la
           intermediación, búsqueda, publicación y contacto entre usuarios
@@ -412,6 +413,107 @@ export const TERMS_SECTIONS: TermSectionItem[] = [
           y entregárselo al repartidor y el trayecto demora 15 minutos, el
           tiempo total estimado de entrega es de 35 minutos.
         </p>
+
+        <h3 id="fletes" className="terms-section__subtitle" style={{scrollMarginTop:110}}>
+          5.5. Fletes y envíos particulares
+        </h3>
+        <p>
+          Estas condiciones se aplican al viaje que contratás por separado, incluso si sos
+          comerciante o profesional. Para los envíos asociados a una compra se aplican
+          las reglas de esa modalidad. En los fletes particulares, Sercio proporciona la
+          aplicación para cotizar, conectar al contratante con un transportista independiente,
+          gestionar el pago y facilitar el seguimiento, la comunicación y el registro de incidentes.
+          El fletero que acepta el viaje presta el transporte y tiene a su cargo la custodia
+          de los bienes desde que los recibe hasta que los entrega o los devuelve al origen.
+        </p>
+        <h4>Responsabilidad por la mercadería y seguros</h4>
+        <p>
+          Sercio no asume la guarda de los bultos ni actúa como aseguradora. No contrata
+          seguros de la mercadería por cuenta del usuario ni garantiza el pago de su valor.
+          Los daños, pérdidas, robos, roturas, faltantes, demoras y entregas incorrectas
+          atribuibles al transporte son responsabilidad del fletero en los términos de la ley.
+          Sercio no responde por hechos que le sean ajenos en la medida permitida por la
+          normativa aplicable. Se mantienen las obligaciones legales de Sercio por su
+          intervención y todos los derechos irrenunciables del consumidor.
+        </p>
+        <p>
+          El fletero debe contratar y pagar, antes del primer viaje, las coberturas de
+          accidentes personales, responsabilidad civil para el uso del vehículo en repartos
+          y fletes, y transporte de mercadería. Debe mantenerlas vigentes durante cada
+          viaje, incluidas las devoluciones. Sercio no cobra primas por esos seguros en
+          la tarifa del flete. La revisión documental no garantiza que la aseguradora
+          cubra un siniestro particular. Antes de entregar la carga, podés pedirle al
+          fletero la constancia de cobertura y consultar límites, franquicias y exclusiones.
+        </p>
+        <h4>Documentación y obligaciones del fletero</h4>
+        <ul>
+          <li>Subí la documentación auténtica, legible y actualizada que solicita la app de
+          Envíos. Incluye identificación, selfie, certificado de antecedentes, datos del
+          vehículo y, según corresponda, licencia habilitante, cédula, revisión técnica,
+          pólizas, constancias de vigencia y permisos para transportar la carga.</li>
+          <li>Usá únicamente tu cuenta y el vehículo habilitado. Informá cambios,
+          vencimientos, suspensiones o bajas de cobertura. Dejá de aceptar viajes si
+          dejás de cumplir los requisitos. Sercio podrá suspender las ofertas hasta
+          verificar la regularización. Consultá también las <a href="#revision-repartidores">
+          reglas de revisión, suspensión y baja de fleteros y repartidores</a>.</li>
+          <li>Respetá las normas de tránsito, seguridad vial, transporte, higiene y
+          habilitación de cada jurisdicción. Verificá peso, dimensiones, sujeción y
+          protección de la carga. Rechazá antes del retiro los bultos prohibidos,
+          inseguros o que superen la capacidad del vehículo o la cobertura contratada.</li>
+          <li>Resguardá los bienes, entregalos únicamente a la persona autorizada y
+          registrá las incidencias. Usá teléfonos, direcciones, imágenes y enlaces
+          exclusivamente para el viaje y la atención de reclamos.</li>
+        </ul>
+        <h4>Preparación de la carga y artículos excluidos</h4>
+        <p>
+          Como contratante, tenés que estar autorizado para enviar los bienes, declarar
+          el contenido, la cantidad, el peso y las dimensiones reales de cada bulto,
+          indicar direcciones y contactos correctos y coordinar quién entrega y quién
+          recibe. El remitente debe embalar e identificar los bultos para resistir el
+          traslado y subir una foto inicial de la carga embalada.
+        </p>
+        <p>
+          No se admiten vidrios, mercadería muy frágil, artículos de alto valor,
+          pianos u otros objetos que requieran cuidados especiales intensivos,
+          personas, animales vivos, dinero, joyas, armas, explosivos, sustancias
+          peligrosas, bienes ilícitos ni productos que requieran permisos o condiciones
+          de conservación que el fletero no pueda acreditar o garantizar.
+        </p>
+        <h4>Precio, cancelación y regreso al origen</h4>
+        <p>
+          Antes de pagar, revisá el vehículo, el recorrido y el precio final, que incluye
+          la tarifa del transporte, la comisión de Sercio y el IVA sobre la comisión.
+          Si cancelás después de que el fletero se haya puesto en camino o haya llegado
+          al retiro, puede corresponder el cargo informado antes de confirmar la
+          cancelación. Si el fletero rechaza la carga en origen antes de retirarla y
+          registra el motivo y la foto, el viaje se cancela y se registra el reintegro total.
+          Si la entrega resulta imposible, informá la incidencia y seguí las instrucciones
+          de devolución. El regreso al origen puede generar un importe adicional según
+          la tarifa informada y la causa del regreso, sujeto a los derechos del consumidor.
+        </p>
+        <h4>Retiro, entrega y reclamos</h4>
+        <p>
+          Compartí cada enlace privado solo con la persona autorizada para el retiro,
+          la entrega o la devolución. Quien tenga el enlace vigente puede operar como
+          invitado en esa etapa. Si lo compartís por error, revocalo desde el seguimiento.
+          Compará la selfie del fletero y los datos del vehículo antes de entregar los bultos.
+          Si no coinciden, detené el retiro e informalo en la aplicación.
+        </p>
+        <p>
+          Registrá una segunda foto que muestre cómo quedó la carga en el vehículo.
+          Si la toma el fletero, el contratante debe revisarla y aprobarla antes de
+          habilitar el código de retiro. Compartí el código de cada etapa únicamente
+          después de verificar la operación correspondiente. Al recibir, revisá los
+          bultos antes de dar el código de entrega.
+        </p>
+        <p>
+          Ante daños, faltantes, pérdidas o una entrega que no se realizó, informalo
+          desde el viaje o mediante soporte de Sercio lo antes posible. Conservá fotos,
+          embalajes, comprobantes y el identificador del flete. El fletero debe avisar
+          de inmediato al contratante y a Sercio, y efectuar las denuncias que correspondan
+          ante la aseguradora y las autoridades. La confirmación mediante código no
+          implica renunciar a reclamar por daños advertidos posteriormente.
+        </p>
       </>
     ),
   },
@@ -676,8 +778,59 @@ export const TERMS_SECTIONS: TermSectionItem[] = [
           </li>
         </ul>
         <p>
-          Las cuentas dadas de baja por incumplimiento de métricas o fraude
+          Las cuentas comerciales dadas de baja por incumplimiento de métricas o fraude
           perderán el acceso a la plataforma de forma irrevocable.
+        </p>
+        <h3 id="revision-repartidores" className="terms-section__subtitle" style={{ scrollMarginTop: 110 }}>
+          9.3. Revisión, suspensión y baja de fleteros y repartidores
+        </h3>
+        <p>
+          Estas reglas se aplican a quienes realizan fletes particulares o entregas de
+          compras a través de Sercio, tanto independientes como vinculados a un comercio.
+          Sercio podrá poner la cuenta de reparto en revisión y pausar preventivamente
+          la recepción y aceptación de viajes ante denuncias reiteradas de usuarios,
+          indicios fundados de irregularidades o un incidente grave que ponga en riesgo
+          a personas, mercadería o la plataforma.
+        </p>
+        <h4>Manipulación de la aplicación y posible fraude</h4>
+        <p>
+          Está prohibido usar aplicaciones modificadas, programas, emuladores, scripts
+          u otras herramientas para alterar el funcionamiento de Sercio, eludir controles,
+          simular ubicaciones o recorridos, manipular asignaciones, tarifas, tiempos o
+          pagos, falsificar pruebas de retiro o entrega u obtener ventajas indebidas.
+          Ante indicios fundados de estas conductas, la cuenta pasará a revisión por
+          posible fraude contra Sercio. La plataforma podrá bloquear preventivamente el
+          acceso a las funciones de reparto mientras investiga.
+        </p>
+        <h4>Otras causas de suspensión o baja</h4>
+        <ul>
+          <li>Denuncias reiteradas y fundadas por daños, faltantes, maltrato,
+          cancelaciones injustificadas o incumplimientos en el retiro, la entrega
+          o la devolución.</li>
+          <li>Retención o apropiación de bienes, falsas entregas, amenazas, agresiones,
+          conducción peligrosa o transporte de cargas prohibidas.</li>
+          <li>Suplantación de identidad, préstamo de la cuenta, documentación falsa
+          o vencida, falta de seguros exigidos o uso de un vehículo sin habilitación.</li>
+          <li>Uso indebido de datos personales, fotos, enlaces o códigos de los usuarios,
+          o cobros adicionales no autorizados.</li>
+        </ul>
+        <h4>Evaluación y derecho a presentar un descargo</h4>
+        <p>
+          Sercio evaluará los antecedentes, los registros del viaje, las pruebas
+          disponibles y la gravedad y reiteración de los hechos. La cantidad de denuncias
+          por sí sola no determina la baja definitiva. Un solo hecho grave comprobado
+          puede justificarla. Ante un riesgo inmediato, Sercio podrá intervenir de
+          forma preventiva y coordinar la custodia, entrega o devolución de los bienes
+          de los viajes en curso.
+        </p>
+        <p>
+          Sercio comunicará al fletero o repartidor la medida y sus motivos por los
+          canales registrados. Podrá presentar un descargo, aportar pruebas y pedir
+          una revisión a través de soporte. Según el resultado, Sercio levantará la
+          restricción, solicitará que se regularice la situación o aplicará una
+          suspensión temporal, un bloqueo o la baja definitiva para prestar servicios
+          de reparto. Si corresponde, también podrá denunciar los hechos ante las
+          autoridades y reclamar los daños ocasionados.
         </p>
       </>
     ),

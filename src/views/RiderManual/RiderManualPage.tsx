@@ -3,6 +3,7 @@ import BrandLogo from "@/components/BrandLogo/BrandLogo";
 import {
   ArrowUpRight,
   Bell,
+  Camera,
   BookOpen,
   Box,
   CircleCheck,
@@ -12,12 +13,12 @@ import {
   RotateCcw,
   ShieldCheck,
   Store,
+  Truck,
 } from "lucide-react";
 import "./RiderManualPage.css";
 
 const steps = [
   {
-    number: "01",
     id: "disponibilidad",
     title: "Disponibilidad y Conexión",
     subtitle: "Qué debés revisar antes de conectarte y mientras esperás viajes",
@@ -34,7 +35,6 @@ const steps = [
     ],
   },
   {
-    number: "02",
     id: "oferta",
     title: "Aceptación de la Oferta",
     subtitle: "Revisión rápida de datos y flete",
@@ -47,7 +47,6 @@ const steps = [
     ],
   },
   {
-    number: "03",
     id: "retiro",
     title: "Retiro en el Local Comercial",
     subtitle: "Verificación y escaneo de retiro",
@@ -59,7 +58,6 @@ const steps = [
     ],
   },
   {
-    number: "04",
     id: "en-ruta",
     title: "En Ruta hacia el Destino",
     subtitle: "Conducción segura y comunicación",
@@ -72,7 +70,6 @@ const steps = [
     ],
   },
   {
-    number: "05",
     id: "entrega",
     title: "Entrega Exitosa al Destinatario",
     subtitle: "Finalización de la orden",
@@ -85,7 +82,6 @@ const steps = [
     ],
   },
   {
-    number: "06",
     id: "devolucion",
     title: "Cliente ausente: devolución al comercio",
     subtitle: "Qué hacer si nadie recibe el pedido",
@@ -98,7 +94,6 @@ const steps = [
     ],
   },
   {
-    number: "07",
     id: "cobro",
     title: "Facturación y Cobro Semanal",
     subtitle: "Riders independientes y Gestorando",
@@ -106,6 +101,87 @@ const steps = [
     points: [
       "Los días viernes de cada semana se emite la factura electrónica por el total de fletes base en la app de Gestorando.",
       'Presentá tu comprobante desde el menú en "Facturas a Sercio" para programar la acreditación en tu cuenta bancaria.',
+    ],
+  },
+] as const;
+
+const freightSteps = [
+  {
+    id: "fletes-alta",
+    title: "Cómo habilitar Fletes",
+    subtitle: "Antes del primer viaje",
+    Icon: Truck,
+    points: [
+      "Si estás creando tu cuenta, elegí «Fletero independiente» o «Ambos». Si ya repartís compras, entrá en Fletes y tocá «Leer términos y solicitar alta».",
+      "Leé y aceptá los términos generales, la política de privacidad y las condiciones de fletes. Tomate la selfie y presentá la documentación que pide la app para tu vehículo. Esperá la aprobación de Sercio.",
+      "Usá tu propia cuenta y el vehículo habilitado. Mantené vigentes las coberturas de accidentes personales, responsabilidad civil para fletes y transporte de mercadería. Si vence una cobertura, dejá de aceptar viajes hasta renovarla.",
+    ],
+  },
+  {
+    id: "fletes-ofertas",
+    title: "Cómo recibir y elegir un viaje",
+    subtitle: "Disponibilidad y ofertas",
+    Icon: Bell,
+    points: [
+      "Activá el GPS y «Disponible para fletes». La app busca retiros a un máximo de 6 km de tu ubicación. Mantené la pantalla de Fletes abierta mientras esperás. Si la posición tiene más de 5 minutos, tocá «Actualizar ubicación para ofertas».",
+      "Antes de aceptar, revisá las zonas de retiro y entrega, los kilómetros, el vehículo solicitado, las medidas y el peso de los bultos. El importe de «Aceptar por ARS» es lo que te corresponde por el viaje. No cobres adicionales por fuera de la app.",
+      "Si tenés una oferta de compra pendiente, rechazala o esperá a que venza para ver los fletes disponibles. Si aceptás la compra, terminá ese envío antes de tomar un flete.",
+    ],
+  },
+  {
+    id: "fletes-retiro",
+    title: "Qué revisar antes de cargar",
+    subtitle: "En el punto de retiro",
+    Icon: Box,
+    points: [
+      "Al aceptar, el GPS se abre con la dirección exacta de retiro. Si lo cerraste, tocá «Navegar al retiro». Estacioná en un lugar seguro y marcá «Ya llegué».",
+      "La persona que entrega los bultos puede operar desde el enlace privado que recibió. Verifiquen que tu identidad y el vehículo coincidan con los datos del viaje. Si hay una discrepancia, suspendé el retiro y contactá a soporte.",
+      "Compará los bultos con la foto y la declaración del envío. Revisá cantidad, embalaje, peso, medidas y capacidad del vehículo. Rechazá la carga si es insegura, está prohibida o supera tu cobertura.",
+      "Si tenés que rechazarla, tocá «Rechazar carga con foto y motivo» antes del retiro. Sacá una foto del problema sin incluir rostros ni documentos. El viaje se cancela, se registra el reintegro total al cliente y ese traslado no genera un pago.",
+    ],
+  },
+  {
+    id: "fletes-foto",
+    title: "Cómo confirmar el retiro",
+    subtitle: "Foto de carga y código de retiro",
+    Icon: Camera,
+    points: [
+      "Asegurá los bultos en el vehículo. La persona que entrega la carga puede subir una foto desde su enlace. La imagen tiene que mostrar cómo quedaron acomodados y sujetos los bultos.",
+      "Si el remitente está sin conexión, tocá «Fotografiar la carga en el vehículo». Si sacás vos la foto, esperá a que quien contrató el flete la apruebe. Si la rechaza, revisá el motivo y sacá otra.",
+      "Cuando la app habilite el retiro, escaneá el QR de retiro o ingresá el código de esa parada. Una vez confirmado, el GPS inicia la ruta de entrega. Si necesitás retomarla, tocá «Navegar a la entrega».",
+    ],
+  },
+  {
+    id: "fletes-entrega",
+    title: "Cómo entregar los bultos",
+    subtitle: "En destino",
+    Icon: CircleCheck,
+    points: [
+      "Si querés compartir el recorrido con el contratante, activá «Compartir ubicación durante el viaje». La posición se actualiza cada 15 segundos mientras ves el viaje o usás el GPS de la app.",
+      "Al llegar, estacioná y tocá «Ya llegué». Verificá que te reciba la persona autorizada. Dale tiempo para revisar los bultos y su estado antes de pedirle el QR o el código de entrega.",
+      "Validá la entrega en la app y comprobá que el viaje figure como entregado. Cada código sirve únicamente para su viaje y su etapa. Si la app informa una incidencia, contactá a soporte antes de confirmar.",
+    ],
+  },
+  {
+    id: "fletes-regreso",
+    title: "Qué hacer si nadie recibe la carga",
+    subtitle: "Incidentes y regreso al origen",
+    Icon: RotateCcw,
+    points: [
+      "Si nadie responde, escribile al contratante desde el chat del viaje. Conservá la carga con vos, tocá «Informar problema» y esperá la autorización de devolución en la app. No dejes los bultos en la puerta ni los entregues a un tercero sin autorización.",
+      "Cuando el viaje indique que debés regresar, volvé al punto de retiro. Tocá «Llegué al origen para devolver» y entregá los bultos a la persona autorizada. Elegí «Validar devolución con QR o código» y usá el código de regreso.",
+      "Si hay daños, faltantes o pérdida, avisá de inmediato al contratante y a soporte. Conservá el ID del viaje, las fotos, los embalajes y los comprobantes. Hacé las denuncias que correspondan ante la aseguradora y las autoridades.",
+    ],
+  },
+  {
+    id: "fletes-pagos",
+    title: "Cuándo cobrás cada flete",
+    subtitle: "Liquidación y comprobantes",
+    Icon: Receipt,
+    points: [
+      "Revisá tu cuenta bancaria en «Alias para cobrar». Entrá en «Mis Pagos y Ganancias» y buscá «Flete particular» en el detalle de viajes. Verificá el importe, los descuentos por devoluciones y el estado del pago. Los fletes se liquidan junto con los envíos de compras.",
+      "El corte es los viernes hábiles a las 15 h de Argentina, una vez cumplidos 10 días hábiles desde el pago del cliente. Para entrar en ese corte, el viaje debe estar cerrado y los fondos acreditados. Si el viernes es feriado bancario, el corte pasa al siguiente viernes hábil.",
+      "«Pendiente de acreditación» indica que la fecha es estimada. «Pago programado» muestra el día previsto. «Pago en proceso» indica que la transferencia está en curso. Cuando veas «Pagado», revisá la fecha y el importe neto. Si tenés dudas, enviá a soporte el ID del flete.",
     ],
   },
 ] as const;
@@ -166,6 +242,40 @@ const roadSafetyTopics = [
   },
 ] as const;
 
+function ManualSteps({ items }: { items: typeof steps | typeof freightSteps }) {
+  return items.map(({ id, title, subtitle, Icon, points }, index) => (
+    <section
+      className="rider-manual__step"
+      id={id}
+      key={id}
+      aria-labelledby={`${id}-title`}
+    >
+      <div className="rider-manual__step-number">{String(index + 1).padStart(2, "0")}</div>
+      <div className="rider-manual__step-body">
+        <div className="rider-manual__step-heading">
+          <div>
+            <span className="rider-manual__step-subtitle">
+              {subtitle}
+            </span>
+            <h3 id={`${id}-title`}>{title}</h3>
+          </div>
+          <Icon aria-hidden="true" />
+        </div>
+        <ul>
+          {points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+        {(id === "en-ruta" || id === "fletes-entrega") && (
+          <a className="rider-manual__safety-link" href="#seguridad-vial">
+            Ver videos de seguridad vial
+          </a>
+        )}
+      </div>
+    </section>
+  ));
+}
+
 export default function RiderManualPage() {
   return (
     <div className="rider-manual">
@@ -178,7 +288,7 @@ export default function RiderManualPage() {
           <BrandLogo />
         </Link>
         <span className="rider-manual__topbar-label">
-          Guía para repartidores
+          Guía para repartidores y fleteros
         </span>
       </header>
 
@@ -193,20 +303,28 @@ export default function RiderManualPage() {
           <h1 id="rider-manual-title">Manual del Rider</h1>
           <h2>Guía de Operaciones Sercio</h2>
           <p>
-            Todo lo que necesitás saber para repartir con éxito, cuidar tu
-            reputación y maximizar tus ingresos.
+            Elegí tu modalidad para consultar cómo aceptar viajes, retirar la
+            carga, confirmar la entrega y revisar tus pagos.
           </p>
-          <a href="#disponibilidad" className="rider-manual__start-link">
-            Empezar la guía <ArrowUpRight aria-hidden="true" />
-          </a>
+          <div className="rider-manual__guides">
+            <a href="#disponibilidad" className="rider-manual__start-link">
+              Reparto de compras <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a href="#fletes" className="rider-manual__start-link">
+              Capacitación para fleteros <Truck aria-hidden="true" />
+            </a>
+          </div>
         </section>
 
         <div className="rider-manual__layout">
           <nav className="rider-manual__toc" aria-label="Secciones del manual">
             <span className="rider-manual__toc-label">EN ESTA GUÍA</span>
-            {steps.map((step) => (
+            <a href="#fletes">
+              <span><Truck aria-hidden="true" size={16} /></span>Capacitación para fleteros
+            </a>
+            {steps.map((step, index) => (
               <a key={step.id} href={`#${step.id}`}>
-                <span>{step.number}</span>
+                <span>{String(index + 1).padStart(2, "0")}</span>
                 {step.title}
               </a>
             ))}
@@ -221,39 +339,23 @@ export default function RiderManualPage() {
           <div className="rider-manual__content">
             <div className="rider-manual__section-heading">
               <span>PASO A PASO</span>
-              <h2>De la conexión a la entrega</h2>
+              <h2>Reparto de compras</h2>
             </div>
-            {steps.map(({ number, id, title, subtitle, Icon, points }) => (
-              <section
-                className="rider-manual__step"
-                id={id}
-                key={id}
-                aria-labelledby={`${id}-title`}
-              >
-                <div className="rider-manual__step-number">{number}</div>
-                <div className="rider-manual__step-body">
-                  <div className="rider-manual__step-heading">
-                    <div>
-                      <span className="rider-manual__step-subtitle">
-                        {subtitle}
-                      </span>
-                      <h3 id={`${id}-title`}>{title}</h3>
-                    </div>
-                    <Icon aria-hidden="true" />
-                  </div>
-                  <ul>
-                    {points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                  {id === "en-ruta" && (
-                    <a className="rider-manual__safety-link" href="#seguridad-vial">
-                      Ver videos de seguridad vial
-                    </a>
-                  )}
-                </div>
-              </section>
-            ))}
+            <ManualSteps items={steps} />
+
+            <div className="rider-manual__section-heading" id="fletes">
+              <span>FLETES PARTICULARES</span>
+              <h2>Capacitación para fleteros</h2>
+              <nav className="rider-manual__freight-index" aria-label="Pasos de la capacitación para fleteros">
+                {freightSteps.map(({ id, title }) => (
+                  <a key={id} href={`#${id}`}>{title}</a>
+                ))}
+              </nav>
+              <Link className="rider-manual__safety-link" href="/terminos#fletes">
+                Consultar las condiciones de fletes y envíos particulares
+              </Link>
+            </div>
+            <ManualSteps items={freightSteps} />
 
             <section
               id="seguridad-vial"
