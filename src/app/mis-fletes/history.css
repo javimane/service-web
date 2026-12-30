@@ -1,130 +1,326 @@
 .freight-history {
-  max-width: 720px;
-  margin: auto;
-  padding: 32px 16px 100px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5) var(--space-16);
   color: var(--text-primary);
-}
-.freight-history :is(article, nav) {
-  margin-top: 18px;
-}
-.freight-history article {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: clamp(14px, 3vw, 24px);
-  border-radius: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
   overflow-wrap: anywhere;
 }
-.freight-history h1 {
-  font-size: 1.8rem;
-  font-weight: 700;
-}
-.freight-history h2 {
-  margin: 14px 0 8px;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-.freight-history :is(nav, main > div, article > div),
-.freight-courier :is(form > div, section > div) {
+
+.freight-history__header,
+.freight-history__actions,
+.freight-history__pagination,
+.freight-card__header,
+.freight-card__footer,
+.freight-courier__actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
-.freight-history > div {
-  margin-bottom: 16px;
+
+.freight-history__actions {
+  justify-content: flex-end;
 }
-.freight-history article > div:nth-of-type(2) {
-  border-top: 1px solid var(--border-color);
-  margin: 12px 0;
-  padding-top: 12px;
+
+.freight-history h1 {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.03em;
 }
-.freight-history :is(button, a, summary),
-.freight-courier :is(button, a) {
+
+.freight-history__header p,
+.freight-history__empty p,
+.freight-card time,
+.freight-card dt,
+.freight-card small,
+.freight-card__payment span {
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+}
+
+.freight-history__button,
+.freight-courier .freight-courier__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 42px;
+  min-height: 42px;
+  box-sizing: border-box;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  background: var(--brand-blue);
+  color: var(--white);
   cursor: pointer;
-  font-weight: 600;
-  color: #bc4700;
-  padding: 8px 0;
-  display: inline-block;
+  text-decoration: none;
+  transition: all 0.2s ease;
 }
-.freight-history > div:first-child a,
-.freight-courier button[type="submit"],
-.freight-courier form button:not([type]) {
-  color: white;
-  background: #bd4500;
-  padding: 9px 16px;
-  border-radius: 12px;
+
+.freight-history__button--outline {
+  background: var(--bg-card);
+  border-color: var(--brand-blue-border);
+  color: var(--brand-blue);
 }
+
+.freight-history__button--primary {
+  background: var(--accent-color);
+}
+
+.freight-history__button:hover:not(:disabled),
+.freight-courier .freight-courier__button:hover:not(:disabled) {
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+}
+
 .freight-history button:disabled,
 .freight-courier button:disabled {
-  opacity: 0.5;
   cursor: default;
+  opacity: 0.6;
 }
+
+.freight-card,
+.freight-history__empty {
+  padding: var(--space-6);
+  background: var(--bg-card);
+  border: 1px solid var(--slate-200);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-xl);
+}
+
+.freight-history__empty {
+  text-align: center;
+  padding-block: var(--space-12);
+}
+
+.freight-history__empty svg {
+  color: var(--accent-color);
+}
+
+.freight-history__empty h2 {
+  font-size: var(--text-lg);
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.freight-history__error {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--action-cancel-bg);
+}
+
+.freight-card__status,
+.freight-card__footer span,
+.freight-card dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.freight-card__status {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
+}
+
+.freight-card__status--active {
+  color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+}
+
+.freight-card__status--done {
+  color: color-mix(in srgb, var(--green-dark) 65%, var(--text-primary));
+  background: var(--action-add-bg);
+}
+
+.freight-card__status--cancelled {
+  color: color-mix(in srgb, var(--error-hover) 65%, var(--text-primary));
+  background: var(--action-cancel-bg);
+}
+
+.freight-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  margin-block: var(--space-5);
+}
+
+.freight-card__route > div:first-child {
+  position: relative;
+  padding-bottom: var(--space-4);
+}
+
+.freight-card__route > div:first-child::after {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-6);
+  bottom: var(--space-1);
+  border-left: 2px dashed var(--brand-blue-border);
+}
+
+.freight-card dt svg {
+  color: var(--brand-blue);
+}
+
+.freight-card__route > div:last-child svg {
+  color: var(--accent-color);
+}
+
+.freight-card dd {
+  margin: 0 0 0 calc(var(--space-6) + var(--space-1));
+  font-weight: var(--weight-semibold);
+}
+
+.freight-card__payment {
+  text-align: right;
+  font-size: var(--text-base);
+}
+
+.freight-card__payment strong {
+  display: block;
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.freight-card__footer {
+  border-top: 1px solid var(--slate-200);
+  padding-top: var(--space-4);
+}
+
+.freight-card__details summary {
+  color: var(--brand-blue);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  padding-top: var(--space-3);
+}
+
 .freight-courier {
-  background: #f4f7fa;
-  color: #19293c;
-  padding: 14px;
-  border-radius: 14px;
-  margin: 12px 0;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  margin-top: var(--space-4);
+  overflow-wrap: anywhere;
 }
+
+.freight-courier__actions {
+  margin-top: var(--space-3);
+  justify-content: flex-start;
+}
+
 .freight-courier fieldset {
   border: 0;
+  min-width: 0;
   padding: 0;
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
 }
-.freight-courier :is(a, button) {
-  background: white;
-  font-weight: 600;
-  color: #174672;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid #ced8df;
-  margin: 4px 6px 4px 0;
-}
-.freight-courier a {
-  display: inline-block;
-  color: #146545;
-}
+
 .freight-courier :is(input, textarea) {
-  background: white;
-  color: #19293c;
-  padding: 10px;
-  border: 1px solid #ced8df;
-  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
   width: 100%;
   min-width: 0;
 }
+
 .freight-courier input {
-  flex: 1;
+  flex: 1 1 10rem;
 }
+
+.freight-courier textarea {
+  margin-bottom: var(--space-2);
+}
+
 .freight-courier button[aria-pressed] {
   background: transparent;
-  color: #818995;
+  color: var(--text-secondary);
   border: 0;
-  font-size: 26px;
-  padding: 5px;
+  font-size: var(--text-xl);
+  padding: var(--space-1);
+  cursor: pointer;
 }
-.freight-courier button.text-amber-600,
-.freight-courier button.text-yellow-600 {
-  color: #c56300;
+
+.freight-courier button.freight-courier__star--selected {
+  color: var(--accent-color);
 }
+
 .freight-courier [role="log"] {
-  display: block;
   max-height: 240px;
   overflow: auto;
-  padding: 6px 0;
+  padding: var(--space-2) 0;
 }
-.freight-courier [role="log"] > div {
-  padding: 8px;
-  margin-bottom: 6px;
-  background: white;
+
+.freight-courier__message {
+  padding: var(--space-2);
+  margin-bottom: var(--space-2);
+  background: var(--input-bg);
   width: fit-content;
   max-width: 90%;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
-.freight-courier [role="log"] > div.ml-auto {
+
+.freight-courier__message--buyer {
   margin-left: auto;
-  background: #ffead9;
+  background: var(--accent-transparent);
+}
+
+@media (max-width: 640px) {
+  .freight-history {
+    padding: var(--space-5) var(--space-3) var(--space-12);
+  }
+
+  .freight-history__actions {
+    width: 100%;
+    gap: var(--space-2);
+  }
+
+  .freight-history__button {
+    padding-inline: var(--space-2);
+  }
+
+  .freight-history__actions .freight-history__button {
+    flex: 1;
+  }
+
+  .freight-card {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+
+  .freight-card__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+  }
+
+  .freight-card__payment {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    text-align: left;
+    gap: var(--space-2);
+  }
+
+  .freight-card__payment strong {
+    font-size: var(--text-lg);
+  }
+
+  .freight-card__payment p {
+    width: 100%;
+  }
 }

@@ -1,5 +1,6 @@
 "use client";
 import "./history.css";
+import { Loader2 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { apiClient } from "@/services/apiClient";
 import { API_BASE_URL } from "@/services/api.config";
@@ -14,8 +15,7 @@ export type Driver = {
 };
 type Message = { id: string; sender: string; body: string; created_at: string };
 const api = API_BASE_URL + "/api/private-shipments/";
-const control =
-  "rounded-xl border px-3 py-2 text-sm font-medium disabled:opacity-50";
+const control = "freight-courier__button";
 
 function Conversation({ url }: { url: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -57,7 +57,6 @@ function Conversation({ url }: { url: string }) {
   }, [messages.at(-1)?.id]);
   return (
     <form
-      className="mt-3"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!draft.trim() || sending) return;
@@ -78,7 +77,7 @@ function Conversation({ url }: { url: string }) {
         }
       }}
     >
-      <div ref={log} role="log" className="max-h-60 space-y-2 overflow-auto">
+      <div ref={log} role="log">
         {!messages.length && (
           <small>
             Coordiná el viaje acá. Guardá los códigos para el retiro y la
@@ -89,8 +88,8 @@ function Conversation({ url }: { url: string }) {
           <div
             key={m.id}
             className={
-              "w-fit max-w-[90%] rounded-xl p-2 whitespace-pre-wrap break-words " +
-              (m.sender === "buyer" ? "ml-auto bg-orange-100" : "bg-slate-100")
+              "freight-courier__message" +
+              (m.sender === "buyer" ? " freight-courier__message--buyer" : "")
             }
           >
             <small>
@@ -105,9 +104,8 @@ function Conversation({ url }: { url: string }) {
         ))}
       </div>
       {error && <p role="alert">{error}</p>}
-      <div className="mt-2 flex gap-2">
+      <div className="freight-courier__actions">
         <input
-          className="min-w-0 flex-1 rounded-lg border p-2"
           placeholder="Mensaje al fletero"
           aria-label="Mensaje al fletero"
           value={draft}
@@ -116,7 +114,8 @@ function Conversation({ url }: { url: string }) {
           onChange={(e) => setDraft(e.target.value)}
         />
         <button className={control} disabled={sending || !draft.trim()}>
-          Enviar
+          {sending && <Loader2 size={16} className="btn-spinner" aria-hidden="true" />}
+          {sending ? "Enviando…" : "Enviar"}
         </button>
       </div>
     </form>
@@ -160,7 +159,7 @@ export function Courier({
         : "Sin calificaciones"}
       {active && (
         <>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="freight-courier__actions">
             <button
               type="button"
               className={control}
@@ -170,7 +169,7 @@ export function Courier({
             </button>
             {driver.whatsapp && (
               <a
-                className={control + " text-emerald-800"}
+                className={control}
                 target="_blank"
                 rel="noopener noreferrer"
                 href={"https://wa.me/" + driver.whatsapp}
@@ -218,28 +217,29 @@ export function Courier({
             }}
           >
             <fieldset disabled={busy}>
-              <legend className="mt-2">¿Cómo fue tu experiencia?</legend>
+              <legend>¿Cómo fue tu experiencia?</legend>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
                   type="button"
                   aria-label={n + " de 5"}
                   aria-pressed={n === stars}
-                  style={{ color: n <= stars ? "#bc5700" : "#818995" }}
+                  className={n <= stars ? "freight-courier__star--selected" : undefined}
                   onClick={() => setStars(n)}
                 >
                   ★
                 </button>
               ))}
               <textarea
-                className="mb-2 block w-full rounded-lg border p-2"
+                aria-label="Tu opinión (opcional)"
                 placeholder="Tu opinión (opcional)"
                 maxLength={500}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
-              <button className={control} disabled={!stars}>
-                Enviar calificación
+              <button className={control} disabled={busy || !stars}>
+                {busy && <Loader2 size={16} className="btn-spinner" aria-hidden="true" />}
+                {busy ? "Enviando…" : "Enviar calificación"}
               </button>
               {error && <p role="alert">{error}</p>}
             </fieldset>

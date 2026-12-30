@@ -1,4 +1,5 @@
 "use client";
+import Navbar from "@/components/Navbar/Navbar";
 import { useEffect, useState, useRef } from "react";
 import GoogleMapPickerModal from "@/components/GoogleMapPickerModal/GoogleMapPickerModal";
 import { getCardConfig, tokenizePayway } from "@/services/cardPayments";
@@ -595,6 +596,15 @@ function FreightNotice(){
 }
 
 export default function PrivateShipments() {
+  return (
+    <>
+      <Navbar />
+      <ShipmentForm />
+    </>
+  );
+}
+
+function ShipmentForm() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [items, setItems] = useState([0]);
   const [options, setOptions] = useState<Fare[]>([]);
@@ -773,7 +783,6 @@ export default function PrivateShipments() {
 
   return (
     <main className="freight">
-      <a href="/">Volver al inicio</a>
       <h1>Enviar un paquete</h1>
       <form
         onChange={() => setOptions([])}

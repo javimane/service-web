@@ -72,6 +72,13 @@ const quickLinks = [
     badgeColor: "green",
   },
   {
+    label: "Fletes",
+    path: "/envios-particulares",
+    icon: "/Van con el logo.jpeg",
+    badge: "Pedí",
+    badgeColor: "blue",
+  },
+  {
     label: "Promociones",
     path: ROUTES.promotions,
     icon: "/promotions.png",
