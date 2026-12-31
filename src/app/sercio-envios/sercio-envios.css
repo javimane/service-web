@@ -11,7 +11,6 @@
 }
 
 .courier-page__bar,
-.courier-page__bar nav,
 .courier-page__actions,
 .courier-page__download {
   display: flex;
@@ -177,9 +176,22 @@
   margin-top: var(--space-4);
 }
 
-.courier-page__modes a {
-  margin-top: auto;
-  padding-top: var(--space-4);
+.courier-page__notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--accent-transparent);
+  border-radius: var(--radius-lg);
+}
+
+.courier-page__notice svg {
+  color: var(--accent-color);
+}
+
+.courier-page__notice strong {
+  color: var(--text-primary);
 }
 
 .courier-page__section p,
@@ -286,7 +298,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .courier-page__bar nav a:first-child,
   .courier-page__download figure {
     display: none;
   }

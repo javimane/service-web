@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import QRCode from "qrcode";
 import {
-  ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Download,
+  ArrowRight, BookOpen, ChevronDown, Download,
   MapPinned, PackageCheck, Store, Truck, UserRoundCheck,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo/BrandLogo";
@@ -26,17 +26,14 @@ const modes = [
   {
     icon: Store, name: "Reparto de compras",
     text: "Retirá pedidos de comercios cercanos y llevalos al domicilio del comprador. Antes de aceptar, podés ver el recorrido, la distancia y el importe del viaje.",
-    href: "/manual-del-rider#disponibilidad", link: "Ver cómo repartir",
   },
   {
     icon: Truck, name: "Fletes particulares",
     text: "Trasladá paquetes entre dos direcciones. Revisá las medidas, el peso y la cantidad de bultos para saber si entran en tu vehículo.",
-    href: "/manual-del-rider#fletes", link: "Ver cómo hacer fletes",
   },
   {
     icon: UserRoundCheck, name: "Flota de una empresa",
     text: "Si trabajás para un comercio o una empresa de transporte, pediles tu usuario y contraseña. Ingresá en la misma app para ver los viajes que te asignen.",
-    href: "/manual-del-rider#retiro", link: "Ver cómo retirar un pedido",
   },
 ];
 
@@ -76,10 +73,7 @@ export default async function CourierPage() {
     <div className="courier-page">
       <header className="courier-page__bar">
         <Link href="/" aria-label="Inicio de Sercio"><BrandLogo /></Link>
-        <nav aria-label="Sercio Envíos">
-          <a href="#empezar">Cómo empezar</a>
-          <Link href="/manual-del-rider"><BookOpen size={18} aria-hidden="true" /> Manual del rider</Link>
-        </nav>
+        <a href="#empezar">Cómo empezar</a>
       </header>
       <main>
         <section className="courier-page__hero">
@@ -97,15 +91,21 @@ export default async function CourierPage() {
         <section className="courier-page__section">
           <h2>Elegí cómo querés trabajar</h2>
           <div className="courier-page__modes">
-            {modes.map(({ icon: Icon, name, text, href, link }) => (
+            {modes.map(({ icon: Icon, name, text }) => (
               <article key={name}>
                 <Icon size={32} aria-hidden="true" />
                 <h3>{name}</h3>
                 <p>{text}</p>
-                <Link href={href}>{link} <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </article>
             ))}
           </div>
+          <aside className="courier-page__notice">
+            <BookOpen size={24} aria-hidden="true" />
+            <p>
+              <strong>Después de crear tu cuenta, tenés que leer el Manual del Rider en la app Sercio Envíos.</strong>{" "}
+              Hacelo antes de tu primer viaje para saber cómo retirar los pedidos, confirmar las entregas y gestionar devoluciones.
+            </p>
+          </aside>
         </section>
         <section className="courier-page__steps" id="empezar">
           <div>
@@ -140,9 +140,9 @@ export default async function CourierPage() {
         </section>
       </main>
       <footer className="courier-page__bar">
-        <Link href="/manual-del-rider">Manual del rider</Link>
         <Link href="/terminos-y-condiciones">Términos y condiciones</Link>
         <Link href="/privacidad">Privacidad</Link>
+        <p>SERCIO SOFT SAS · CUIT 30-71956593-6</p>
       </footer>
     </div>
   );

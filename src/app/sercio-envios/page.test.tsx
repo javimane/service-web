@@ -14,5 +14,11 @@ it("ofrece la app de envíos en ambos botones y en el QR", async () => {
   expect(screen.getByAltText(/Código QR/)).toHaveAttribute(
     "src", await QRCode.toDataURL(url.href, { width: 256, margin: 4 }),
   );
-  expect(screen.getByText("Ver cómo hacer fletes")).toHaveAttribute("href", "/manual-del-rider#fletes");
+});
+
+it("indica que el manual se lee en la app y muestra los datos fiscales", async () => {
+  const { container } = render(await CourierPage());
+  expect(container.querySelector('a[href^="/manual-del-rider"]')).toBeNull();
+  expect(screen.getByText(/leer el Manual del Rider en la app Sercio Envíos/)).toBeVisible();
+  expect(screen.getByRole("contentinfo")).toHaveTextContent("SERCIO SOFT SAS · CUIT 30-71956593-6");
 });
