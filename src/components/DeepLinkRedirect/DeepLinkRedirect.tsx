@@ -12,6 +12,7 @@ export default function DeepLinkRedirect() {
     // Si no estamos en el navegador, salir
     if (typeof window === "undefined" || typeof navigator === "undefined") return;
     if (window.location.pathname === "/") return;
+    if (/^\/(sercio-envios|manual-del-rider)\/?$/.test(window.location.pathname)) return;
     if (window.location.pathname.startsWith("/envios-particulares/acceso")) return;
 
     const userAgent = navigator.userAgent || navigator.vendor;

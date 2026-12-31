@@ -138,6 +138,9 @@ export default function Footer({ floatDownloads = false }: { floatDownloads?: bo
         </div>
 
         <div className="footer__links">
+          <Link href="/sercio-envios" className="footer__link-btn">
+            Repartidores y fleteros
+          </Link>
           <Link href={ROUTES.faq} className="footer__link-btn">
             Preguntas Frecuentes
           </Link>
